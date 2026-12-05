@@ -67,9 +67,9 @@ describe("Sobre nosotros", () => {
 });
 
 describe("TikTok", () => {
-  it("el nombre de la cuenta de TikTok solo vive en TIKTOK (enlace), con su pendiente anotado", async () => {
-    const { readFileSync } = await import("node:fs");
-    expect(readFileSync("components/pagina/contenido.ts", "utf-8")).toMatch(/PENDIENTE: la dueña confirma la cuenta oficial y su @ \(spec §11\.1\)/);
+  it("el enlace va a la cuenta oficial @chinoconlavaca", async () => {
+    const { TIKTOK } = await import("@/components/pagina/contenido");
+    expect(TIKTOK.url).toBe("https://www.tiktok.com/@chinoconlavaca");
   });
 });
 
@@ -78,7 +78,7 @@ describe("portada corta", () => {
     const { readFileSync } = await import("node:fs");
     const page = readFileSync("app/page.tsx", "utf-8");
     expect(page).not.toMatch(/Minijuegos|Metodo|Material|Siguenos/);
-    expect(page).toMatch(/<Portada \/>/);
+    expect(page).toMatch(/<Portada[ />]/);
     expect(page).toMatch(/<Pie \/>/);
   });
 });

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Casa, type ControlCasa } from "@/components/casa/Casa";
 import { enfocarJuego } from "@/components/casa/audio/voz";
 import { PORTADA } from "./contenido";
@@ -19,8 +19,9 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 /**
  * Primera pantalla de la landing: la marca pequeña arriba, la casa jugable grande y al centro dentro de una
  * ventana, y debajo el h1 y la línea de confianza. Dentro de la ventana no hay español: la barra lleva 🔊 y 全屏.
+ * `contador` (cuántas personas aprenden): en escritorio ancho va a la izquierda de la ventana; si no, bajo el texto.
  */
-export function Portada() {
+export function Portada({ contador }: { contador?: ReactNode } = {}) {
   const casa = useRef<ControlCasa>(null);
   const [grande, setGrande] = useState(false);
   const visible = useSyncExternalStore(suscribirVisible, pestanaVisible, visibleEnServidor);
@@ -87,6 +88,8 @@ export function Portada() {
         </p>
         <p className={styles.confianza}>{PORTADA.confianza}</p>
       </div>
+
+      {contador && <div className={styles.lado}>{contador}</div>}
     </section>
   );
 }

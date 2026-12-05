@@ -20,6 +20,7 @@ import { callar, decir, desbloquearAudio, enfocarJuego } from "@/components/casa
 import { musica } from "@/components/casa/audio/sonido";
 import { Portada } from "@/components/pagina/Portada";
 import { PORTADA } from "@/components/pagina/contenido";
+import { Aprendiendo } from "@/components/pagina/Aprendiendo";
 import { guardarEnCocina, pasarEntrada } from "../casa/entrar";
 
 beforeEach(() => {
@@ -34,6 +35,16 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   document.body.style.overflow = "";
+});
+
+describe("Portada: contador", () => {
+  it("muestra cuántas personas aprenden si se lo pasan, y nada si no", () => {
+    const { unmount } = render(<Portada contador={<Aprendiendo total={42} />} />);
+    expect(screen.getByTestId("aprendiendo").textContent).toMatch(/42\s*personas están aprendiendo chino con la vaca/);
+    unmount();
+    render(<Portada />);
+    expect(screen.queryByTestId("aprendiendo")).toBeNull();
+  });
 });
 
 describe("Portada: hero", () => {

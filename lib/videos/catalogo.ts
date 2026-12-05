@@ -42,7 +42,7 @@ export function urlReproductor(id: string) {
 }
 
 export function urlTikTok(id: string) {
-  return `https://www.tiktok.com/@chinocomprensible/video/${id}`;
+  return `https://www.tiktok.com/@chinoconlavaca/video/${id}`;
 }
 
 /** "28 nov." en hora de Chile. */

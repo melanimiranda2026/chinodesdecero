@@ -128,3 +128,49 @@
 /* 🔊/🔇 al lado del 全屏, mismo alto; papel en vez de amarillo para que no compitan */
 .mudo { background: var(--papel); width: 48px; font-size: 20px; }
 .mudo[aria-pressed="true"] { background: #f3d9d4; }
+
+/* ---- contador: cuántas personas aprenden con la vaca (TikTok + YouTube) ---- */
+.lado { display: flex; justify-content: center; }
+.aprendiendo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 12px 18px 10px;
+  max-width: 320px;
+  background: rgba(255, 246, 230, 0.88);
+  border: 3px solid var(--tinta);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+  color: var(--tinta);
+  text-align: center;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.aprendiendoNumero {
+  font-size: clamp(34px, 9vw, 48px);
+  line-height: 1;
+  color: var(--t1);
+  font-variant-numeric: tabular-nums;
+}
+.aprendiendoFuente { font-size: 12px; font-weight: 700; opacity: 0.7; }
+
+/* escritorio ancho: el contador a la izquierda de la ventana, a media altura */
+@media (min-width: 1100px) {
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas: "marca marca marca" "lado ventana ." "texto texto texto";
+    justify-items: center;
+    column-gap: 28px;
+  }
+  .marca { grid-area: marca; }
+  .ventana { grid-area: ventana; }
+  .texto { grid-area: texto; }
+  .lado { grid-area: lado; justify-self: end; align-self: center; }
+  .aprendiendo { max-width: 220px; padding: 18px 18px 14px; font-size: 17px; transform: rotate(-2deg); }
+  .aprendiendoNumero { font-size: 56px; }
+}

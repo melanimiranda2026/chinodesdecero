@@ -40,7 +40,7 @@
   font-weight: 900;
 }
 .volver:hover { background: var(--papel); }
-.volver:focus-visible { outline: 3px dashed var(--t4); outline-offset: 2px; }
+.volver:focus-visible { outline: 3px dashed var(--foco); outline-offset: 2px; }
 
 /* ---- tarjetas de serie ---- */
 .series {
@@ -69,7 +69,7 @@
   .serie:hover { transform: translateY(-3px); box-shadow: 0 9px 0 rgba(0, 0, 0, 0.3); }
 }
 .serie:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3); }
-.serie:focus-visible { outline: 3px dashed var(--t4); outline-offset: 3px; }
+.serie:focus-visible { outline: 3px dashed var(--foco); outline-offset: 3px; }
 .sello {
   flex: none;
   display: grid;
@@ -78,7 +78,7 @@
   height: 76px;
   border-radius: 20px;
   border: 3px solid var(--tinta);
-  background: var(--color, var(--t1));
+  background: var(--color, var(--boton));
   color: #fff;
   font-family: var(--f-hanzi), sans-serif;
   font-size: 40px;
@@ -105,7 +105,7 @@
   max-height: calc(100svh - var(--alto-menu) - 110px);
   border: 4px solid var(--tinta);
   border-radius: 22px;
-  background: #1d130d;
+  background: var(--tinta);
   box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3);
 }
 .esperando {
@@ -117,7 +117,7 @@
   gap: 8px;
   padding: 20px;
   text-align: center;
-  border: 4px dashed rgba(74, 42, 28, 0.4);
+  border: 4px dashed rgba(68, 18, 10, 0.4);
   border-radius: 22px;
   background: rgba(255, 246, 230, 0.88);
 }
@@ -133,16 +133,16 @@
   font-family: var(--f-pixel), monospace;
   font-size: 13px;
   text-decoration: none;
-  border: 3px solid #1d130d;
-  box-shadow: 0 4px 0 #1d130d;
+  border: 3px solid var(--tinta);
+  box-shadow: 0 4px 0 var(--tinta);
   cursor: pointer;
 }
-.botonChico { background: #e2574e; color: #fff; }
-.enlaceTikTok { background: var(--papel); color: #1d130d; }
+.botonChico { background: var(--boton); color: #fff; }
+.enlaceTikTok { background: var(--papel); color: var(--tinta); }
 .botonChico:active,
-.enlaceTikTok:active { translate: 0 3px; box-shadow: 0 1px 0 #1d130d; }
+.enlaceTikTok:active { translate: 0 3px; box-shadow: 0 1px 0 var(--tinta); }
 .botonChico:focus-visible,
-.enlaceTikTok:focus-visible { outline: 3px dashed var(--t4); outline-offset: 3px; }
+.enlaceTikTok:focus-visible { outline: 3px dashed var(--foco); outline-offset: 3px; }
 
 .lista {
   display: grid;
@@ -183,20 +183,20 @@
   button.video:hover { background: #fff; transform: translateY(-2px); }
 }
 button.video:active { transform: scale(0.97); }
-.video:focus-visible { outline: 3px dashed var(--t4); outline-offset: 2px; }
-.video[aria-current="true"] { background: var(--t1); color: #fff; box-shadow: 0 4px 0 var(--tinta); }
+.video:focus-visible { outline: 3px dashed var(--foco); outline-offset: 2px; }
+.video[aria-current="true"] { background: var(--boton); color: #fff; box-shadow: 0 4px 0 var(--tinta); }
 .hz { font-family: var(--f-hanzi), sans-serif; font-size: 30px; line-height: 1.1; white-space: nowrap; }
 .videoTitulo { font-size: 13px; line-height: 1.25; }
-.pronto { cursor: default; border-style: dashed; border-color: rgba(74, 42, 28, 0.45); background: transparent; }
+.pronto { cursor: default; border-style: dashed; border-color: rgba(68, 18, 10, 0.45); background: transparent; }
 .pronto .hz, .pronto .videoTitulo { opacity: 0.55; }
 .fecha {
   font-family: var(--f-pixel), monospace;
   font-size: 11px;
   text-transform: uppercase;
-  background: var(--t2);
+  background: var(--m-estanque);
   color: #fff;
   padding: 0.15em 0.5em;
-  border: 2px solid #1d130d;
+  border: 2px solid var(--tinta);
   white-space: nowrap;
 }
 

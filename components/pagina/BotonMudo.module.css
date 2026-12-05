@@ -12,4 +12,4 @@
   box-shadow: 0 3px 0 var(--tinta);
 }
 .mudo:active { translate: 0 2px; box-shadow: 0 1px 0 var(--tinta); }
-.mudo:focus-visible { outline: 3px dashed var(--t4); outline-offset: 3px; }
+.mudo:focus-visible { outline: 3px dashed var(--foco); outline-offset: 3px; }

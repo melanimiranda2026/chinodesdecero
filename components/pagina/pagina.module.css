@@ -37,7 +37,7 @@
 .centrado { margin: -8px auto 0; }
 
 /* ---- método ---- */
-.sello { display: flex; flex-direction: column; align-items: center; color: var(--t4); }
+.sello { display: flex; flex-direction: column; align-items: center; color: var(--m-lavanda-osc); }
 .hz { font-family: var(--f-hanzi), sans-serif; font-size: 64px; line-height: 1; }
 .hzChico { font-family: var(--f-hanzi), sans-serif; font-size: 1.2em; }
 .ideas { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 18px; }
@@ -58,13 +58,13 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--t2);
+  background: var(--m-lavanda-osc);
   color: #fff;
   border: 2.5px solid var(--tinta);
   font-size: 15px;
 }
-.idea:nth-child(2) .numero { background: var(--t3); }
-.idea:nth-child(3) .numero { background: var(--t4); }
+.idea:nth-child(2) .numero { background: var(--m-estanque); }
+.idea:nth-child(3) .numero { background: var(--m-cacao); }
 .idea .texto { margin: 0.25em 0 0; font-size: 16px; }
 .idea { align-items: flex-start; }
 @media (min-width: 720px) { .adornoIdea { width: 84px !important; height: 84px !important; } }
@@ -79,10 +79,10 @@
   font-family: var(--f-pixel), monospace;
   font-size: 13px;
   text-transform: uppercase;
-  background: var(--t2);
+  background: var(--m-estanque);
   color: #fff;
-  border: 3px solid #1d130d;
-  box-shadow: 0 3px 0 #1d130d;
+  border: 3px solid var(--tinta);
+  box-shadow: 0 3px 0 var(--tinta);
   padding: 0.25em 0.6em;
 }
 
@@ -101,14 +101,14 @@
   font-size: 15px;
   text-align: center;
   text-decoration: none;
-  background: #e2574e;
+  background: var(--boton);
   color: #fff;
-  border: 3px solid #1d130d;
-  box-shadow: 0 4px 0 #1d130d;
+  border: 3px solid var(--tinta);
+  box-shadow: 0 4px 0 var(--tinta);
   cursor: pointer;
 }
-.boton:active { translate: 0 3px; box-shadow: 0 1px 0 #1d130d; }
-.boton:focus-visible { outline: 3px dashed var(--t4); outline-offset: 3px; }
+.boton:active { translate: 0 3px; box-shadow: 0 1px 0 var(--tinta); }
+.boton:focus-visible { outline: 3px dashed var(--foco); outline-offset: 3px; }
 
 .videos { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
 .video { display: grid; gap: 6px; color: var(--tinta); text-decoration: none; font-size: 14px; }
@@ -158,14 +158,14 @@
   margin-bottom: 8px;
   padding: 10px;
   border-radius: 18px;
-  background: rgba(74, 42, 28, 0.07);
+  background: rgba(68, 18, 10, 0.07);
 }
 .juegoHueco {
   display: grid;
   place-items: center;
   min-width: 52px;
   min-height: 72px;
-  border: 3px dashed rgba(74, 42, 28, 0.35);
+  border: 3px dashed rgba(68, 18, 10, 0.35);
   border-radius: 14px;
 }
 @media (prefers-reduced-motion: no-preference) {

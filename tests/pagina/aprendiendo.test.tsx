@@ -29,6 +29,15 @@ describe("Aprendiendo", () => {
     render(<Aprendiendo total={1794} />);
     expect(screen.getByTestId("aprendiendo").textContent).toMatch(/1\.794\s*personas están aprendiendo chino con la vaca/);
   });
+  it("lleva la vaca y los accesos a TikTok y YouTube de @chinoconlavaca, en pestaña nueva", () => {
+    render(<Aprendiendo total={50} />);
+    const tiktok = screen.getByRole("link", { name: "TikTok" });
+    const youtube = screen.getByRole("link", { name: "YouTube" });
+    expect(tiktok.getAttribute("href")).toBe("https://www.tiktok.com/@chinoconlavaca");
+    expect(youtube.getAttribute("href")).toBe("https://www.youtube.com/@chinoconlavaca");
+    for (const a of [tiktok, youtube]) expect(a.getAttribute("rel")).toContain("noopener");
+    expect(screen.getByTestId("aprendiendo").querySelector("[data-capa='cuerpo']")).toBeTruthy();
+  });
   it("en singular con 1", () => {
     render(<Aprendiendo total={1} />);
     expect(screen.getByTestId("aprendiendo").textContent).toMatch(/persona está aprendiendo/);

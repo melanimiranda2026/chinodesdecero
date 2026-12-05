@@ -11,7 +11,7 @@
   align-content: start;
   gap: 14px;
 }
-.juego ::selection { background: #ffd24a; color: var(--tinta); }
+.juego ::selection { background: var(--m-lavanda); color: var(--tinta); }
 /* Su página ocupa toda la pantalla. */
 .enPagina { min-height: 100svh; }
 /* En su propia página el menú fijo va arriba: la barra se pega justo debajo. */
@@ -106,7 +106,7 @@
   box-shadow: var(--sombra-tecla);
   transition: translate 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
 }
-.botonJugar { background: #e2574e; color: #fff; }
+.botonJugar { background: var(--boton); color: #fff; }
 .botonSuave { background: #fff; color: var(--tinta); }
 .botonJugar:active,
 .botonSuave:active { translate: 0 3px; box-shadow: 0 1px 0 var(--tinta); }
@@ -144,7 +144,7 @@
 .botonGrande .icono { width: 30px; height: 30px; }
 .botonGrande:active { translate: 0 3px; box-shadow: 0 1px 0 var(--tinta); }
 
-.juego :is(button, a):focus-visible { outline: 3px dashed var(--t4); outline-offset: 3px; }
+.juego :is(button, a):focus-visible { outline: 3px dashed var(--foco); outline-offset: 3px; }
 
 .acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
 

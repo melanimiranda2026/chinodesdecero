@@ -9,7 +9,8 @@ export const VIDEOS = {
   volver: "Todas las series",
 } as const;
 
-const COLORES = ["var(--t1)", "var(--t4)", "var(--t3)", "var(--t2)"];
+// paleta mantel (no los colores de los tonos: esos son solo para el pinyin)
+const COLORES = ["var(--m-lavanda-osc)", "var(--m-matcha-osc)", "var(--m-estanque)", "var(--m-cacao)"];
 
 function cuantos(listos: number, prontos: number) {
   const a = listos === 1 ? "1 video" : `${listos} videos`;

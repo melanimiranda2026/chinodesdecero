@@ -30,7 +30,7 @@
   white-space: nowrap;
 }
 .enlace:hover { background: rgba(0, 0, 0, 0.07); }
-.enlace:focus-visible { outline: 3px dashed var(--t4); outline-offset: 1px; }
+.enlace:focus-visible { outline: 3px dashed var(--foco); outline-offset: 1px; }
 .icono { font-family: var(--f-hanzi), "Segoe UI Emoji", sans-serif; font-size: 13px; line-height: 1; }
 .largo { display: none; }
 /* Con 5 enlaces no caben a 360 px: en celular "Método" se esconde (se llega desde Nosotros). */

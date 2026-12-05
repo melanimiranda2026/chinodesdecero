@@ -26,10 +26,10 @@ export const METODO: { titulo: string; ideas: Idea[]; fuente?: string } = {
 };
 
 export type VideoTikTok = { titulo: string; miniatura: string; url: string };
-// PENDIENTE: la dueña confirma la cuenta oficial y su @ (spec §11.1)
+// Cuenta oficial confirmada por la dueña el 4 dic. 2026
 export const TIKTOK: { nombre: string; url: string; videos: VideoTikTok[] } = {
-  nombre: "chino comprensible",
-  url: "https://www.tiktok.com/@chinocomprensible",
+  nombre: "chino con la vaca",
+  url: "https://www.tiktok.com/@chinoconlavaca",
   videos: [],
 };
 

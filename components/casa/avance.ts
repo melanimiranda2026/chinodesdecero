@@ -100,7 +100,7 @@ export type ResultadoSync =
   /** Gana el servidor (también en empate): hay que adoptarlo (con las palabras de ambos). `subir`: lo local aportó palabras que el servidor no tiene. */
   | { tipo: "remoto"; avance: Avance; subir: boolean }
   /** Gana lo local: el servidor está vacío o tiene menos escuchadas. `palabras`: unión de ambos lados. */
-  | { tipo: "subir"; palabras: string[]; cuartos: Avance["cuartos"]; fichas: string[] };
+  | { tipo: "subir"; palabras: string[]; cuartos: Avance["cuartos"]; fichas: string[]; fechasFichas: Avance["fechasFichas"]; recuerdo: Avance["recuerdo"] };
 
 /**
  * Compara con la cuenta SIN escribir nada. Solo `subir` autoriza a subir, y únicamente si el GET
@@ -113,16 +113,19 @@ export async function sincronizar(a: Avance, sucio = false): Promise<ResultadoSy
     const r = await fetch("/api/avance");
     if (!r.ok) return { tipo: "fallo" };
     const { datos } = (await r.json()) as { datos: unknown };
-    if (!esObjeto(datos)) return { tipo: "subir", palabras: a.palabras, cuartos: a.cuartos, fichas: a.fichas }; // servidor vacío
+    if (!esObjeto(datos)) return { tipo: "subir", palabras: a.palabras, cuartos: a.cuartos, fichas: a.fichas, fechasFichas: a.fechasFichas, recuerdo: a.recuerdo }; // servidor vacío
     const remoto = validarAvance(datos);
     const palabras = unirPalabras(remoto.palabras, a.palabras);
     const cuartos = unirCuartos(remoto.cuartos, a.cuartos);
     const fichas = unirFichas(remoto.fichas, a.fichas);
-    if (sucio && a.escuchadas.length > remoto.escuchadas.length) return { tipo: "subir", palabras, cuartos, fichas };
+    const fechasFichas = unirFechas(remoto.fechasFichas, a.fechasFichas);
+    const recuerdo = unirRecuerdo(remoto.recuerdo, a.recuerdo);
+    if (sucio && a.escuchadas.length > remoto.escuchadas.length) return { tipo: "subir", palabras, cuartos, fichas, fechasFichas, recuerdo };
     return {
       tipo: "remoto",
-      avance: { ...remoto, palabras, cuartos, fichas, correo: a.correo ?? remoto.correo },
-      subir: palabras.length > remoto.palabras.length || fichas.length > remoto.fichas.length || creceCuartos(remoto.cuartos, cuartos),
+      avance: { ...remoto, palabras, cuartos, fichas, fechasFichas, recuerdo, correo: a.correo ?? remoto.correo },
+      subir: palabras.length > remoto.palabras.length || fichas.length > remoto.fichas.length || creceCuartos(remoto.cuartos, cuartos) ||
+        Object.keys(fechasFichas).length > Object.keys(remoto.fechasFichas).length || recuerdo.hechos.length > remoto.recuerdo.hechos.length,
     };
   } catch {
     return { tipo: "fallo" };
@@ -151,6 +154,21 @@ export function unirCuartos(remoto: Avance["cuartos"], local: Avance["cuartos"])
   return r;
 }
 
+/** Fechas de fichas de ambos lados; si una ficha está en los dos, vale la más antigua (la que la ganó primero). */
+export function unirFechas(a: Avance["fechasFichas"], b: Avance["fechasFichas"]): Avance["fechasFichas"] {
+  const r = { ...a };
+  for (const [id, f] of Object.entries(b)) if (!r[id] || f < r[id]) r[id] = f;
+  return r;
+}
+
+const masReciente = (a?: string, b?: string) => (a && b ? (a > b ? a : b) : (a ?? b));
+
+/** Recuerdo de ambos lados: `hechos` en unión y `ultimoDia` el más reciente. */
+export function unirRecuerdo(a: Avance["recuerdo"], b: Avance["recuerdo"]): Avance["recuerdo"] {
+  const ultimoDia = masReciente(a.ultimoDia, b.ultimoDia);
+  return { hechos: [...new Set([...a.hechos, ...b.hechos])], ...(ultimoDia !== undefined && { ultimoDia }) };
+}
+
 /**
  * Une lo local con lo del servidor cuando hubo cambios locales durante el GET.
  * El estado de la cocina es del servidor salvo que el estado mismo haya cambiado aquí.
@@ -168,6 +186,8 @@ export function fusionar(local: Avance, remoto: Avance, estadoCambio: boolean): 
     palabras: unirPalabras(remoto.palabras, local.palabras),
     cuartos: unirCuartos(remoto.cuartos, local.cuartos),
     fichas: unirFichas(remoto.fichas, local.fichas),
+    fechasFichas: unirFechas(remoto.fechasFichas, local.fechasFichas),
+    recuerdo: unirRecuerdo(remoto.recuerdo, local.recuerdo),
   };
   const correo = local.correo ?? remoto.correo;
   if (correo) a.correo = correo;

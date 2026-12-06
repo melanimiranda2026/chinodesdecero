@@ -12,7 +12,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("avance", () => {
   it("sin nada guardado devuelve el inicial", () => {
-    expect(cargarAvance()).toEqual({ estado: ESTADO_INICIAL, medallas: {}, escuchadas: [], palabras: [], cuartos: {}, fichas: [] });
+    expect(cargarAvance()).toEqual({ estado: ESTADO_INICIAL, medallas: {}, escuchadas: [], palabras: [], cuartos: {}, fichas: [], fechasFichas: {}, recuerdo: { hechos: [] } });
   });
   it("si localStorage.getItem lanza, devuelve el inicial; guardar no lanza", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
@@ -239,10 +239,81 @@ describe("sincronizar con cuartos y fichas", () => {
     expect(r.fichas).toEqual([f1, f2]);
     expect(r.cuartos.living?.tocados).toEqual(["shafa", "yizi"]);
   });
+  it("remoto: lleva las fechas y el recuerdo de ambos lados (fecha más antigua, hechos unidos, ultimoDia máximo)", async () => {
+    const rem = { ...remoto, fechasFichas: { [f1]: "2026-12-03" }, recuerdo: { ultimoDia: "2026-12-05", hechos: [`${f1}@1`] } };
+    const loc = { ...local, fichas: [f1, f2], fechasFichas: { [f1]: "2026-12-01", [f2]: "2026-12-04" }, recuerdo: { ultimoDia: "2026-12-06", hechos: [`${f2}@1`] } };
+    simular(rem);
+    const { sincronizar: s } = await import("@/components/casa/avance");
+    const r = await s(loc, false);
+    expect(r.tipo).toBe("remoto");
+    if (r.tipo !== "remoto") return;
+    expect(r.avance.fechasFichas).toEqual({ [f1]: "2026-12-01", [f2]: "2026-12-04" });
+    expect(r.avance.recuerdo).toEqual({ ultimoDia: "2026-12-06", hechos: [`${f1}@1`, `${f2}@1`] });
+    expect(r.subir).toBe(true);
+  });
+  it("subir: lleva la unión de fechas y recuerdo, también con el servidor vacío", async () => {
+    const rem = { ...remoto, escuchadas: [], fechasFichas: { [f1]: "2026-12-03" }, recuerdo: { hechos: [`${f1}@1`] } };
+    const loc = { ...local, escuchadas: ["a"], fechasFichas: { [f2]: "2026-12-04" }, recuerdo: { ultimoDia: "2026-12-06", hechos: [`${f2}@3`] } };
+    simular(rem);
+    const { sincronizar: s } = await import("@/components/casa/avance");
+    const r = await s(loc, true);
+    expect(r.tipo).toBe("subir");
+    if (r.tipo !== "subir") return;
+    expect(r.fechasFichas).toEqual({ [f1]: "2026-12-03", [f2]: "2026-12-04" });
+    expect(r.recuerdo).toEqual({ ultimoDia: "2026-12-06", hechos: [`${f1}@1`, `${f2}@3`] });
+    simular(null);
+    const { sincronizar: s2 } = await import("@/components/casa/avance");
+    const v = await s2(loc, true);
+    expect(v.tipo === "subir" && v.fechasFichas).toEqual(loc.fechasFichas);
+    expect(v.tipo === "subir" && v.recuerdo).toEqual(loc.recuerdo);
+  });
   it("sin nada local nuevo no pide subir", async () => {
     simular(remoto);
     const { sincronizar: s } = await import("@/components/casa/avance");
     const r = await s(remoto, false);
     expect(r.tipo === "remoto" && r.subir).toBe(false);
+  });
+});
+
+describe("fusionar fechas y recuerdo", () => {
+  const [f1, f2] = todasLasFichas(LIVING);
+  it("gana la fecha más antigua, los hechos se unen y ultimoDia es el máximo", () => {
+    const local = { ...avanceInicial(), fichas: [f1, f2], fechasFichas: { [f1]: "2026-12-02", [f2]: "2026-12-05" }, recuerdo: { ultimoDia: "2026-12-04", hechos: [`${f1}@1`] } };
+    const remoto = { ...avanceInicial(), fichas: [f1], fechasFichas: { [f1]: "2026-12-01" }, recuerdo: { ultimoDia: "2026-12-06", hechos: [`${f1}@1`, `${f1}@3`] } };
+    const f = fusionar(local, remoto, false);
+    expect(f.fechasFichas).toEqual({ [f1]: "2026-12-01", [f2]: "2026-12-05" });
+    expect(f.recuerdo).toEqual({ ultimoDia: "2026-12-06", hechos: [`${f1}@1`, `${f1}@3`] });
+  });
+  it("sin ultimoDia en ningún lado no lo inventa", () => {
+    expect(fusionar(avanceInicial(), avanceInicial(), false).recuerdo).toEqual({ hechos: [] });
+  });
+});
+
+describe("fechas de fichas y recuerdo", () => {
+  it("avance viejo sin fechas", () => {
+    const a = validarAvance({ fichas: ["sha1_fa1"] });
+    expect(a.fichas).toEqual(["sha1_fa1"]);
+    expect(a.fechasFichas).toEqual({});
+    expect(a.recuerdo).toEqual({ hechos: [] });
+  });
+  it("fechas inválidas se descartan", () => {
+    const a = validarAvance({
+      fichas: ["sha1_fa1"],
+      fechasFichas: { sha1_fa1: "2026-12-01", inventada: "2026-12-01", dian4_shi4: "ayer" },
+    });
+    expect(a.fechasFichas).toEqual({ sha1_fa1: "2026-12-01" });
+  });
+  it("una fecha de ficha que no está en fichas se descarta", () => {
+    expect(validarAvance({ fichas: [], fechasFichas: { sha1_fa1: "2026-12-01" } }).fechasFichas).toEqual({});
+  });
+  it("una fecha imposible se descarta", () => {
+    expect(validarAvance({ fichas: ["sha1_fa1"], fechasFichas: { sha1_fa1: "2026-02-31" } }).fechasFichas).toEqual({});
+  });
+  it("recuerdo valida hechos y ultimoDia", () => {
+    const a = validarAvance({
+      recuerdo: { ultimoDia: "2026-12-05", hechos: ["sha1_fa1@1", "sha1_fa1@3", "sha1_fa1@7", "sha1_fa1@2", "inventada@1", "sha1_fa1@1", 5] },
+    });
+    expect(a.recuerdo).toEqual({ ultimoDia: "2026-12-05", hechos: ["sha1_fa1@1", "sha1_fa1@3", "sha1_fa1@7"] });
+    expect(validarAvance({ recuerdo: { ultimoDia: "hoy", hechos: [] } }).recuerdo).toEqual({ hechos: [] });
   });
 });

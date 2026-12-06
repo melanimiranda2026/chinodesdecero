@@ -795,3 +795,54 @@ describe("Casa: la entrada y la puerta del living", () => {
     expect(screen.getByText(TEXTO_PRONTO)).toBeTruthy();
   });
 });
+
+describe("Casa: 你还记得吗? al terminar la entrada", () => {
+  const HOY = new Date(2026, 11, 6, 12);
+  const guardar = (a: Partial<Avance>) => localStorage.setItem(CLAVE_AVANCE, JSON.stringify({ ...avanceInicial(), ...a }));
+  const conSofaDeHace3Dias = (recuerdo: Avance["recuerdo"] = { hechos: [] }) =>
+    guardar({ fichas: ["sha1_fa1"], fechasFichas: { sha1_fa1: "2026-12-03" }, recuerdo });
+  const pregunta = () => document.querySelector("[data-recuerdo]");
+  const guardado = () => JSON.parse(localStorage.getItem(CLAVE_AVANCE)!) as Avance;
+
+  beforeEach(() => {
+    vi.setSystemTime(HOY);
+    localStorage.clear();
+    reiniciarEventos();
+  });
+
+  it("con una ficha ganada hace 3 días, aparece recién cuando termina la entrada", async () => {
+    conSofaDeHace3Dias();
+    render(<Casa />);
+    expect(pregunta()).toBeNull();
+    await pasarEntrada();
+    expect(pregunta()).not.toBeNull();
+    expect(screen.getByText("你还记得吗?")).toBeTruthy();
+  });
+
+  it("si ya se preguntó hoy, no aparece", async () => {
+    conSofaDeHace3Dias({ ultimoDia: "2026-12-06", hechos: [] });
+    render(<Casa />);
+    await pasarEntrada();
+    expect(pregunta()).toBeNull();
+  });
+
+  it("cerrarla cuenta como preguntado hoy, sin sumar el tramo", async () => {
+    conSofaDeHace3Dias();
+    render(<Casa />);
+    await pasarEntrada();
+    fireEvent.click(screen.getByRole("button", { name: "关闭" }));
+    expect(pregunta()).toBeNull();
+    await avanzar(1000);
+    expect(guardado().recuerdo).toEqual({ ultimoDia: "2026-12-06", hechos: [] });
+  });
+
+  it("responder suma la ficha con su tramo a hechos", async () => {
+    conSofaDeHace3Dias();
+    render(<Casa />);
+    await pasarEntrada();
+    fireEvent.click(within(pregunta() as HTMLElement).getByRole("button", { name: "沙发" }));
+    await avanzar(2000);
+    expect(pregunta()).toBeNull();
+    expect(guardado().recuerdo).toEqual({ ultimoDia: "2026-12-06", hechos: ["sha1_fa1@3"] });
+  });
+});

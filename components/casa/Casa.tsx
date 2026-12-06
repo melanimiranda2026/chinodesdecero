@@ -17,7 +17,10 @@ import { cuartosAbiertos, Minimapa, type Cuarto } from "./Minimapa";
 import { Living } from "./living/Living";
 import { LIVING } from "./living/cuarto";
 import { completo, progresoVacio } from "./motor/progreso";
+import { hoyLocal } from "./fecha";
 import { EntradaCasa } from "./EntradaCasa";
+import { Recuerdo, type ResultadoRecuerdo } from "./recuerdo/Recuerdo";
+import { elegirRecuerdo, type Pregunta } from "./recuerdo/elegir";
 import { RelojSolar } from "./RelojSolar";
 import type { ProgresoCuarto } from "./motor/tipos";
 import type { ControlCuarto } from "./motor/CuartoMotor";
@@ -27,8 +30,9 @@ import { desbloquearAudio } from "./audio/voz";
 import { musica } from "./audio/sonido";
 import { useCasa, type AlEvento, type CasaApi, type Punto } from "./useCasa";
 import { NOMBRES_EVENTO, type NombreEvento } from "@/lib/eventos-nombres";
-import { EVENTO_AVANCE, avanceInicial, cargarAviso, cargarAvance, guardarAvance, sincronizar, subirAvance, fusionar, unirPalabras, unirCuartos, unirFichas, type Avance, type DetalleAvance } from "./avance";
+import { EVENTO_AVANCE, avanceInicial, cargarAviso, cargarAvance, guardarAvance, sincronizar, subirAvance, fusionar, unirPalabras, unirCuartos, unirFichas, unirFechas, unirRecuerdo, type Avance, type DetalleAvance } from "./avance";
 import { registrar } from "./eventos";
+import { origenDe } from "./origen";
 import { Correo } from "@/components/pagina/Correo";
 import styles from "./Casa.module.css";
 
@@ -143,6 +147,8 @@ export function Casa({ onEvento, ref, activo = true }: { onEvento?: AlEvento; re
           palabras: unirPalabras(r.palabras, avance.current.palabras),
           cuartos: unirCuartos(r.cuartos, avance.current.cuartos),
           fichas: unirFichas(r.fichas, avance.current.fichas),
+          fechasFichas: unirFechas(r.fechasFichas, avance.current.fechasFichas),
+          recuerdo: unirRecuerdo(r.recuerdo, avance.current.recuerdo),
         };
       }
       sucio.current = true;
@@ -165,6 +171,8 @@ export function Casa({ onEvento, ref, activo = true }: { onEvento?: AlEvento; re
           palabras: unirPalabras(r.palabras, avance.current.palabras),
           cuartos: unirCuartos(r.cuartos, avance.current.cuartos),
           fichas: unirFichas(r.fichas, avance.current.fichas),
+          fechasFichas: unirFechas(r.fechasFichas, avance.current.fechasFichas),
+          recuerdo: unirRecuerdo(r.recuerdo, avance.current.recuerdo),
         };
       sucio.current = true;
       guardarYSubir();
@@ -226,15 +234,36 @@ export function Casa({ onEvento, ref, activo = true }: { onEvento?: AlEvento; re
   /** El living cambió: se guarda su progreso y se suman las fichas recién ganadas. */
   const alCambiarLiving = useCallback(
     (p: ProgresoCuarto, nuevas: string[]) => {
-      avance.current = {
-        ...avance.current,
-        cuartos: { ...avance.current.cuartos, living: p },
-        fichas: unirFichas(avance.current.fichas, nuevas),
-      };
+      const fechasFichas = { ...avance.current.fechasFichas };
+      const fichas = unirFichas(avance.current.fichas, nuevas);
+      for (const id of nuevas) if (fichas.includes(id) && !fechasFichas[id]) fechasFichas[id] = hoyLocal();
+      avance.current = { ...avance.current, cuartos: { ...avance.current.cuartos, living: p }, fichas, fechasFichas };
       setProgresoLiving(p);
       marcar();
     },
     [marcar],
+  );
+  /** La pregunta 你还记得吗? de hoy (se elige al montar con el avance guardado); null = no hay o ya se cerró. */
+  const [pregunta, setPregunta] = useState<Pregunta | null>(null);
+  /** Al aparecer la pregunta: hoy ya se preguntó, aunque se cierre sin responder. */
+  const alMostrarRecuerdo = useCallback(() => {
+    const hoy = hoyLocal();
+    if (avance.current.recuerdo.ultimoDia === hoy) return;
+    avance.current = { ...avance.current, recuerdo: { ...avance.current.recuerdo, ultimoDia: hoy } };
+    marcar();
+  }, [marcar]);
+  const alTerminarRecuerdo = useCallback(
+    (r: ResultadoRecuerdo) => {
+      const p = pregunta;
+      setPregunta(null);
+      if (!p || !r.respondida) return;
+      const hecho = `${p.ficha}@${p.tramo}`;
+      const { recuerdo } = avance.current;
+      if (recuerdo.hechos.includes(hecho)) return;
+      avance.current = { ...avance.current, recuerdo: { ...recuerdo, hechos: [...recuerdo.hechos, hecho] } };
+      marcar();
+    },
+    [pregunta, marcar],
   );
   const casa = useCasa(alEvento, { alEscuchar });
   const { restaurar } = casa;
@@ -258,6 +287,7 @@ export function Casa({ onEvento, ref, activo = true }: { onEvento?: AlEvento; re
     restaurar(avance.current.estado);
     verPalabras();
     setAvisado(cargarAviso());
+    setPregunta(elegirRecuerdo(avance.current, hoyLocal()));
     listo.current = true;
 
     const url = new URL(window.location.href);
@@ -336,6 +366,7 @@ export function Casa({ onEvento, ref, activo = true }: { onEvento?: AlEvento; re
       progresoLiving={progresoLiving}
       alCambiarLiving={alCambiarLiving}
       alEvento={alEvento}
+      recuerdo={pregunta && <Recuerdo pregunta={pregunta} alMostrar={alMostrarRecuerdo} alTerminar={alTerminarRecuerdo} />}
     />
   );
 }
@@ -363,6 +394,7 @@ export function CasaVista({
   cuartoInicial = "cocina",
   abiertos = TODOS_ABIERTOS,
   conCorreo = true,
+  recuerdo,
 }: {
   casa: CasaApi;
   /** Abre con la casa entera (`EntradaCasa`) y recién después muestra `cuartoInicial`. */
@@ -391,6 +423,8 @@ export function CasaVista({
   /** Mensaje del enlace del correo (se muestra arriba, dentro de la casa). */
   aviso?: string | null;
   formulario?: ReactNode;
+  /** La pregunta 你还记得吗?: se muestra recién cuando termina la entrada (el cuarto inicial ya se puede jugar). */
+  recuerdo?: ReactNode;
 }) {
   const { estado, camara, vaca, cara, globo, opciones, ocupado, posiciones, clases, particulas, gatoVisto } = casa;
   const mundoRef = useRef<HTMLDivElement>(null);
@@ -493,7 +527,7 @@ export function CasaVista({
   }, [saludar]);
   const entrar = () => {
     if (!entrada) return;
-    registrar("entrar");
+    registrar("entrar", { origen: origenDe(window.location.href, document.referrer) });
     desbloquearAudio(); // dentro del toque: así iOS deja sonar el audio
     musica.tocar("cocina");
     setEntrada(false);
@@ -790,6 +824,8 @@ export function CasaVista({
           </button>
         </div>
         )}
+
+        {recuerdo}
 
         {fundidos > 0 && <div key={fundidos} data-fundido className={styles.fundido} aria-hidden="true" />}
 

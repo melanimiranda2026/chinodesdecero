@@ -5,6 +5,7 @@ import { LIVING } from "./living/cuarto";
 import { todasLasFichas } from "./motor/progreso";
 import type { CuartoId, DefCuarto, ProgresoCuarto } from "./motor/tipos";
 import { bytes, MAX_CUERPO } from "@/lib/limite";
+import { fechaValida } from "./fecha";
 
 /** Validación pura del avance: la usan el navegador y el servidor (sin clientes de Supabase). */
 
@@ -20,6 +21,10 @@ export interface Avance {
   cuartos: Partial<Record<CuartoId, ProgresoCuarto>>;
   /** Ids de fichas ganadas, sin repetir, en el orden en que se obtuvieron. */
   fichas: string[];
+  /** Día ("AAAA-MM-DD", hora local) en que se ganó cada ficha; las fichas viejas pueden no tenerlo. */
+  fechasFichas: Record<string, string>;
+  /** Pregunta diaria "¿te acuerdas?": último día en que se mostró y `"<ficha>@<tramo>"` ya preguntados. */
+  recuerdo: { ultimoDia?: string; hechos: string[] };
   correo?: string;
 }
 
@@ -47,6 +52,30 @@ const IDS_FICHAS = new Set(Object.values(DEFS).flatMap((d) => (d ? todasLasFicha
 /** Une listas de ids de fichas: solo fichas de cuartos registrados, sin repetir, en el orden visto. */
 export const unirFichas = (...listas: unknown[][]): string[] => unicos(listas.flatMap(strings), IDS_FICHAS);
 
+/** Tramos (días desde que se ganó la ficha) en que se pregunta "¿te acuerdas?". */
+export const TRAMOS_RECUERDO = ["1", "3", "7"];
+
+/** Fechas por ficha: solo de fichas que están en `fichas` y con fecha real; el resto se descarta. */
+export function fechasValidas(v: unknown, fichas: string[]): Avance["fechasFichas"] {
+  const r: Avance["fechasFichas"] = {};
+  if (!esObjeto(v)) return r;
+  for (const id of fichas) if (fechaValida(v[id])) r[id] = v[id];
+  return r;
+}
+
+/** Recuerdo: `hechos` solo "<ficha válida>@1|3|7" sin repetir; `ultimoDia` solo si es una fecha real. */
+export function recuerdoValido(v: unknown): Avance["recuerdo"] {
+  const r: Avance["recuerdo"] = { hechos: [] };
+  if (!esObjeto(v)) return r;
+  const hechos = strings(v.hechos).filter((h) => {
+    const [id, tramo, ...resto] = h.split("@");
+    return resto.length === 0 && IDS_FICHAS.has(id) && TRAMOS_RECUERDO.includes(tramo);
+  });
+  r.hechos = [...new Set(hechos)];
+  if (fechaValida(v.ultimoDia)) r.ultimoDia = v.ultimoDia;
+  return r;
+}
+
 const MEDALLAS = ["oro", "plata", "bronce"];
 export const MAX_ESCUCHADAS = 500;
 
@@ -63,6 +92,8 @@ export const avanceInicial = (): Avance => ({
   palabras: [],
   cuartos: {},
   fichas: [],
+  fechasFichas: {},
+  recuerdo: { hechos: [] },
 });
 
 export const esObjeto = (v: unknown): v is Record<string, unknown> =>
@@ -103,9 +134,11 @@ export function validarAvance(v: unknown): Avance {
     ? [...new Set(v.escuchadas.filter((x): x is string => typeof x === "string" && x.length > 0 && x.length < 80))].slice(0, MAX_ESCUCHADAS)
     : [];
   const palabras = Array.isArray(v.palabras) ? unirPalabras(v.palabras) : [];
+  const fichas = unirFichas(strings(v.fichas));
   const a: Avance = {
     estado: estadoValido(v.estado), medallas, escuchadas, palabras,
-    cuartos: cuartosValidos(v.cuartos), fichas: unirFichas(strings(v.fichas)),
+    cuartos: cuartosValidos(v.cuartos), fichas,
+    fechasFichas: fechasValidas(v.fechasFichas, fichas), recuerdo: recuerdoValido(v.recuerdo),
   };
   if (typeof v.correo === "string" && v.correo) a.correo = v.correo;
   return a;

@@ -22,6 +22,8 @@ export const NOMBRES_EVENTO = [
   "cuarto_completo",
   "pedir_correo_salida",
   "salir_cuarto",
+  // la pregunta diaria 你还记得吗?
+  "recuerdo_respuesta",
 ] as const;
 
 export type NombreEvento = (typeof NOMBRES_EVENTO)[number];

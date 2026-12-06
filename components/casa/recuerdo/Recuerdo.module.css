@@ -1,0 +1,129 @@
+/* ====== 你还记得吗?: la pregunta diaria, con el mismo estilo que la ficha de la palabra ====== */
+
+.velo {
+  position: absolute;
+  inset: 0;
+  z-index: 92; /* encima del cuarto y del minimapa */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(68, 18, 10, 0.35);
+  animation: veloEntra 0.25s ease-out;
+}
+@keyframes veloEntra { from { opacity: 0; } }
+
+.ficha {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--papel, var(--m-papel));
+  color: var(--tinta);
+  border: 5px solid var(--tinta);
+  border-radius: 24px;
+  box-shadow: 0 8px 0 var(--tinta);
+  padding: 12px 16px 18px;
+  text-align: center;
+  font-family: var(--f-texto), system-ui, sans-serif;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: fichaEntra 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.ficha:focus { outline: none; }
+.ficha:focus-visible { outline: 3px dashed var(--m-lavanda-osc); outline-offset: 4px; }
+@keyframes fichaEntra { from { opacity: 0; transform: translateY(24px) scale(0.92); } }
+
+.cabeza { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.titulo {
+  margin: 0;
+  font-family: var(--f-hanzi), sans-serif;
+  font-weight: 400;
+  font-size: clamp(30px, 9vw, 40px);
+  line-height: 1.1;
+}
+
+.boton {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  border: 4px solid var(--tinta);
+  background: #fff;
+  color: var(--tinta);
+  font: 900 20px/1 var(--f-texto), sans-serif;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--tinta);
+}
+.boton:focus-visible { outline: 3px dashed var(--m-lavanda-osc); outline-offset: 3px; }
+.boton:active { translate: 0 2px; box-shadow: 0 1px 0 var(--tinta); }
+
+.sonido { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.py { font-weight: 900; font-size: clamp(22px, 6.5vw, 28px); }
+
+/* tres dibujos recortados del cuarto */
+.opciones {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 4px;
+}
+.opcion {
+  aspect-ratio: 1;
+  min-height: 44px;
+  padding: 6px;
+  border: 4px solid var(--tinta);
+  border-radius: 18px;
+  background: var(--m-crema-clara, #fcebd6);
+  box-shadow: 0 4px 0 var(--tinta);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.opcion:focus-visible { outline: 3px dashed var(--m-lavanda-osc); outline-offset: 3px; }
+.opcion:active { translate: 0 2px; box-shadow: 0 2px 0 var(--tinta); }
+.opcion[aria-disabled="true"] { cursor: default; }
+.recorte { display: block; width: 100%; height: 100%; pointer-events: none; }
+
+/* acierto: brilla en jade */
+.opcion[data-acierto="true"] {
+  border-color: var(--m-estanque, #258574);
+  background: #e4f3ee;
+  box-shadow: 0 0 0 4px var(--m-estanque, #258574), 0 0 22px 6px rgba(37, 133, 116, 0.55);
+  animation: brilla 0.5s ease-in-out 2 alternate;
+}
+@keyframes brilla { to { transform: scale(1.06); } }
+/* error: la correcta se marca en jade, la elegida queda apagada en bermellón */
+.opcion[data-correcta="true"] {
+  border-color: var(--m-estanque, #258574);
+  background: #e4f3ee;
+  box-shadow: 0 0 0 4px var(--m-estanque, #258574);
+}
+.opcion[data-error="true"] { border-color: #c2412d; opacity: 0.55; }
+
+.seguir {
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0.3em 1.4em;
+  border: 4px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--boton, #7e62b8);
+  color: #fff;
+  font-family: var(--f-hanzi), sans-serif;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--tinta);
+}
+.seguir:focus-visible { outline: 3px dashed var(--m-lavanda-osc); outline-offset: 3px; }
+.seguir:active { translate: 0 2px; box-shadow: 0 2px 0 var(--tinta); }
+
+@media (prefers-reduced-motion: reduce) {
+  .velo,
+  .ficha,
+  .opcion[data-acierto="true"] { animation: none; }
+  .opcion { transition: none; }
+}

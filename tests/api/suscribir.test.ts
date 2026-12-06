@@ -99,6 +99,8 @@ describe("POST /api/suscribir", () => {
       palabras: [],
       cuartos: {},
       fichas: [],
+      fechasFichas: {},
+      recuerdo: { hechos: [] },
     });
   });
 

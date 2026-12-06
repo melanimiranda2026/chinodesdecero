@@ -151,6 +151,15 @@ export function unirCuartos(remoto: Avance["cuartos"], local: Avance["cuartos"])
   return r;
 }
 
+/** Fechas de fichas de ambos lados; si una ficha está en los dos, vale la más antigua (la que la ganó primero). */
+function unirFechas(a: Avance["fechasFichas"], b: Avance["fechasFichas"]): Avance["fechasFichas"] {
+  const r = { ...a };
+  for (const [id, f] of Object.entries(b)) if (!r[id] || f < r[id]) r[id] = f;
+  return r;
+}
+
+const masReciente = (a?: string, b?: string) => (a && b ? (a > b ? a : b) : (a ?? b));
+
 /**
  * Une lo local con lo del servidor cuando hubo cambios locales durante el GET.
  * El estado de la cocina es del servidor salvo que el estado mismo haya cambiado aquí.
@@ -168,6 +177,13 @@ export function fusionar(local: Avance, remoto: Avance, estadoCambio: boolean): 
     palabras: unirPalabras(remoto.palabras, local.palabras),
     cuartos: unirCuartos(remoto.cuartos, local.cuartos),
     fichas: unirFichas(remoto.fichas, local.fichas),
+    fechasFichas: unirFechas(remoto.fechasFichas, local.fechasFichas),
+    recuerdo: {
+      hechos: [...new Set([...remoto.recuerdo.hechos, ...local.recuerdo.hechos])],
+      ...(masReciente(remoto.recuerdo.ultimoDia, local.recuerdo.ultimoDia) !== undefined && {
+        ultimoDia: masReciente(remoto.recuerdo.ultimoDia, local.recuerdo.ultimoDia),
+      }),
+    },
   };
   const correo = local.correo ?? remoto.correo;
   if (correo) a.correo = correo;

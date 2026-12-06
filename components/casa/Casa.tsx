@@ -17,6 +17,7 @@ import { cuartosAbiertos, Minimapa, type Cuarto } from "./Minimapa";
 import { Living } from "./living/Living";
 import { LIVING } from "./living/cuarto";
 import { completo, progresoVacio } from "./motor/progreso";
+import { hoyLocal } from "./fecha";
 import { EntradaCasa } from "./EntradaCasa";
 import { RelojSolar } from "./RelojSolar";
 import type { ProgresoCuarto } from "./motor/tipos";
@@ -226,11 +227,10 @@ export function Casa({ onEvento, ref, activo = true }: { onEvento?: AlEvento; re
   /** El living cambió: se guarda su progreso y se suman las fichas recién ganadas. */
   const alCambiarLiving = useCallback(
     (p: ProgresoCuarto, nuevas: string[]) => {
-      avance.current = {
-        ...avance.current,
-        cuartos: { ...avance.current.cuartos, living: p },
-        fichas: unirFichas(avance.current.fichas, nuevas),
-      };
+      const fechasFichas = { ...avance.current.fechasFichas };
+      const fichas = unirFichas(avance.current.fichas, nuevas);
+      for (const id of nuevas) if (fichas.includes(id) && !fechasFichas[id]) fechasFichas[id] = hoyLocal();
+      avance.current = { ...avance.current, cuartos: { ...avance.current.cuartos, living: p }, fichas, fechasFichas };
       setProgresoLiving(p);
       marcar();
     },

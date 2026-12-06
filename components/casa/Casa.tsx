@@ -32,6 +32,7 @@ import { useCasa, type AlEvento, type CasaApi, type Punto } from "./useCasa";
 import { NOMBRES_EVENTO, type NombreEvento } from "@/lib/eventos-nombres";
 import { EVENTO_AVANCE, avanceInicial, cargarAviso, cargarAvance, guardarAvance, sincronizar, subirAvance, fusionar, unirPalabras, unirCuartos, unirFichas, unirFechas, unirRecuerdo, type Avance, type DetalleAvance } from "./avance";
 import { registrar } from "./eventos";
+import { origenDe } from "./origen";
 import { Correo } from "@/components/pagina/Correo";
 import styles from "./Casa.module.css";
 
@@ -526,7 +527,7 @@ export function CasaVista({
   }, [saludar]);
   const entrar = () => {
     if (!entrada) return;
-    registrar("entrar");
+    registrar("entrar", { origen: origenDe(window.location.href, document.referrer) });
     desbloquearAudio(); // dentro del toque: así iOS deja sonar el audio
     musica.tocar("cocina");
     setEntrada(false);

@@ -2,6 +2,8 @@
 
 Fecha: 20 nov. 2026 · Estado: para aprobar
 
+> **Actualizado el 6 dic. 2026** por `docs/superpowers/specs/2026-12-06-niu-niu-reestructuracion-design.md` (en la raíz del proyecto, resumido en `NIU-NIU.md`): los mundos pasan a ser lugares de un pueblo pseudo chino (§3.2); la hoja de ruta la reemplaza §3.5 (preventa antes de baño y dormitorio); la marca tiene tres capas (§2): Niu Niu es la empresa, chino con la vaca el producto, y la cuenta es @chinoconlavaca. El resto sigue vigente.
+
 Este documento ordena la web como proyecto. Reemplaza el objetivo de la spec del 8 nov. (`2026-11-08-pagina-casa-design.md`: "la web es la vitrina del canal") y la idea de "centro de minijuegos" del 16 nov. Las decisiones de detalle de esas specs (estética, sin español dentro de la casa, se gana siempre, fichas de mahjong, etc.) siguen vigentes salvo donde este documento diga otra cosa.
 
 Marcas: **[ella]** = decisión de la dueña. **[propuesta]** = decisión mía, corregible al leer.

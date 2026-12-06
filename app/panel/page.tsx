@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { correoAutorizado } from "@/lib/panel/acceso";
+import { hayMasPaginas } from "@/lib/panel/paginar";
 import {
   calcularPanel,
   desdeDe,
@@ -77,7 +78,7 @@ async function leerEventos(desde: Date | null): Promise<Lectura> {
     const { data, error } = await consulta.order("id", { ascending: true }).range(filas.length, filas.length + POR_PAGINA - 1);
     if (error) return { error: `No se pudieron leer los eventos (${codigoError(error)}).` };
     filas.push(...((data ?? []) as FilaEvento[]));
-    if (!data || data.length < POR_PAGINA) return { filas, tope: false };
+    if (!hayMasPaginas(data)) return { filas, tope: false };
   }
   return { filas, tope: true };
 }

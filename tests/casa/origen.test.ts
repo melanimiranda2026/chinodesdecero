@@ -32,3 +32,22 @@ describe("origenDe", () => {
     expect(origenDe("%%%", "%%%")).toBe("directo");
   });
 });
+
+describe("origenDe: visitas desde dentro del sitio", () => {
+  it("un referente con el mismo dominio cuenta como directo", () => {
+    expect(origenDe("https://chinodesdecero.com/", "https://chinodesdecero.com/sobre")).toBe("directo");
+  });
+
+  it("el mismo dominio con y sin www. cuenta como directo", () => {
+    expect(origenDe("https://chinodesdecero.com/", "https://www.chinodesdecero.com/videos")).toBe("directo");
+    expect(origenDe("https://www.chinodesdecero.com/", "https://chinodesdecero.com/puzzle")).toBe("directo");
+  });
+
+  it("el mismo dominio con ?v= válido devuelve el valor de v", () => {
+    expect(origenDe("https://chinodesdecero.com/?v=radical-boca", "https://chinodesdecero.com/sobre")).toBe("radical-boca");
+  });
+
+  it("otro dominio sigue devolviendo ese dominio", () => {
+    expect(origenDe("https://chinodesdecero.com/", "https://www.tiktok.com/@x")).toBe("tiktok.com");
+  });
+});

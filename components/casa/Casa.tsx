@@ -19,6 +19,8 @@ import { LIVING } from "./living/cuarto";
 import { completo, progresoVacio } from "./motor/progreso";
 import { hoyLocal } from "./fecha";
 import { EntradaCasa } from "./EntradaCasa";
+import { Recuerdo, type ResultadoRecuerdo } from "./recuerdo/Recuerdo";
+import { elegirRecuerdo, type Pregunta } from "./recuerdo/elegir";
 import { RelojSolar } from "./RelojSolar";
 import type { ProgresoCuarto } from "./motor/tipos";
 import type { ControlCuarto } from "./motor/CuartoMotor";
@@ -240,6 +242,28 @@ export function Casa({ onEvento, ref, activo = true }: { onEvento?: AlEvento; re
     },
     [marcar],
   );
+  /** La pregunta 你还记得吗? de hoy (se elige al montar con el avance guardado); null = no hay o ya se cerró. */
+  const [pregunta, setPregunta] = useState<Pregunta | null>(null);
+  /** Al aparecer la pregunta: hoy ya se preguntó, aunque se cierre sin responder. */
+  const alMostrarRecuerdo = useCallback(() => {
+    const hoy = hoyLocal();
+    if (avance.current.recuerdo.ultimoDia === hoy) return;
+    avance.current = { ...avance.current, recuerdo: { ...avance.current.recuerdo, ultimoDia: hoy } };
+    marcar();
+  }, [marcar]);
+  const alTerminarRecuerdo = useCallback(
+    (r: ResultadoRecuerdo) => {
+      const p = pregunta;
+      setPregunta(null);
+      if (!p || !r.respondida) return;
+      const hecho = `${p.ficha}@${p.tramo}`;
+      const { recuerdo } = avance.current;
+      if (recuerdo.hechos.includes(hecho)) return;
+      avance.current = { ...avance.current, recuerdo: { ...recuerdo, hechos: [...recuerdo.hechos, hecho] } };
+      marcar();
+    },
+    [pregunta, marcar],
+  );
   const casa = useCasa(alEvento, { alEscuchar });
   const { restaurar } = casa;
   useEffect(() => {
@@ -262,6 +286,7 @@ export function Casa({ onEvento, ref, activo = true }: { onEvento?: AlEvento; re
     restaurar(avance.current.estado);
     verPalabras();
     setAvisado(cargarAviso());
+    setPregunta(elegirRecuerdo(avance.current, hoyLocal()));
     listo.current = true;
 
     const url = new URL(window.location.href);
@@ -340,6 +365,7 @@ export function Casa({ onEvento, ref, activo = true }: { onEvento?: AlEvento; re
       progresoLiving={progresoLiving}
       alCambiarLiving={alCambiarLiving}
       alEvento={alEvento}
+      recuerdo={pregunta && <Recuerdo pregunta={pregunta} alMostrar={alMostrarRecuerdo} alTerminar={alTerminarRecuerdo} />}
     />
   );
 }
@@ -367,6 +393,7 @@ export function CasaVista({
   cuartoInicial = "cocina",
   abiertos = TODOS_ABIERTOS,
   conCorreo = true,
+  recuerdo,
 }: {
   casa: CasaApi;
   /** Abre con la casa entera (`EntradaCasa`) y recién después muestra `cuartoInicial`. */
@@ -395,6 +422,8 @@ export function CasaVista({
   /** Mensaje del enlace del correo (se muestra arriba, dentro de la casa). */
   aviso?: string | null;
   formulario?: ReactNode;
+  /** La pregunta 你还记得吗?: se muestra recién cuando termina la entrada (el cuarto inicial ya se puede jugar). */
+  recuerdo?: ReactNode;
 }) {
   const { estado, camara, vaca, cara, globo, opciones, ocupado, posiciones, clases, particulas, gatoVisto } = casa;
   const mundoRef = useRef<HTMLDivElement>(null);
@@ -794,6 +823,8 @@ export function CasaVista({
           </button>
         </div>
         )}
+
+        {recuerdo}
 
         {fundidos > 0 && <div key={fundidos} data-fundido className={styles.fundido} aria-hidden="true" />}
 

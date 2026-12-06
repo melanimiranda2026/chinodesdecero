@@ -30,11 +30,11 @@ test("3 entran y 2 tocan (una con tocar_objeto, otra solo con ficha_ganada)", ()
   ]);
   expect(p.usuarios.entraron).toBe(3);
   expect(p.usuarios.tocaron).toBe(2);
-  expect(p.embudo[0]).toEqual({ paso: "entrar", sesiones: 3, pasa: null });
+  expect(p.embudo[0]).toEqual({ paso: "entrar", sesiones: 3, pasa: null, pocosDatos: false });
   expect(p.embudo[1].sesiones).toBe(2);
   expect(p.embudo[1].pasa).toBeCloseTo(2 / 3);
-  expect(p.embudo[2]).toEqual({ paso: "living_completo", sesiones: 0, pasa: 0 });
-  expect(p.embudo[3]).toEqual({ paso: "dejar_correo", sesiones: 0, pasa: null });
+  expect(p.embudo[2]).toEqual({ paso: "living_completo", sesiones: 0, pasa: 0, pocosDatos: true });
+  expect(p.embudo[3]).toEqual({ paso: "dejar_correo", sesiones: 0, pasa: null, pocosDatos: true });
 });
 
 test("living_completo solo cuenta cuarto_completo del living; correos son sesiones", () => {
@@ -48,8 +48,8 @@ test("living_completo solo cuenta cuarto_completo del living; correos son sesion
     fila("a", "dejar_correo"),
     fila("a", "dejar_correo"),
   ]);
-  expect(p.embudo[2]).toEqual({ paso: "living_completo", sesiones: 1, pasa: 0.5 });
-  expect(p.embudo[3]).toEqual({ paso: "dejar_correo", sesiones: 1, pasa: 1 });
+  expect(p.embudo[2]).toEqual({ paso: "living_completo", sesiones: 1, pasa: 0.5, pocosDatos: true });
+  expect(p.embudo[3]).toEqual({ paso: "dejar_correo", sesiones: 1, pasa: 1, pocosDatos: true });
   expect(p.disposicion.correos).toBe(1);
 });
 
@@ -108,4 +108,25 @@ test("desdeDe: 7d y 30d restan días; todo no tiene límite", () => {
   expect(desdeDe("7d", ahora)?.toISOString()).toBe("2026-11-29T12:00:00.000Z");
   expect(desdeDe("30d", ahora)?.toISOString()).toBe("2026-11-06T12:00:00.000Z");
   expect(desdeDe("todo", ahora)).toBeNull();
+});
+
+test("embudo: pocos datos si el paso anterior tiene menos de 30 sesiones", () => {
+  const filas: FilaEvento[] = [];
+  for (let i = 0; i < 30; i++) filas.push(fila(`e${i}`, "entrar"));
+  for (let i = 0; i < 29; i++) filas.push(fila(`e${i}`, "tocar_objeto"));
+  const p = calcularPanel(filas);
+  // base 30 → ya no son pocos datos
+  expect(p.embudo[1]).toEqual({ paso: "tocar_objeto", sesiones: 29, pasa: 29 / 30, pocosDatos: false });
+  // base 29 → pocos datos
+  expect(p.embudo[2].pocosDatos).toBe(true);
+  expect(p.embudo[2].pasa).toBe(0);
+});
+
+test("embudo: el primer paso y la base cero no dan NaN y marcan bien los pocos datos", () => {
+  const p = calcularPanel([]);
+  expect(p.embudo[0]).toEqual({ paso: "entrar", sesiones: 0, pasa: null, pocosDatos: false });
+  for (const e of p.embudo.slice(1)) {
+    expect(e.pasa).toBeNull();
+    expect(e.pocosDatos).toBe(true);
+  }
 });

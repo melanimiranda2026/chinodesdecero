@@ -38,7 +38,8 @@ export interface Panel {
     tocaron: number;
     porOrigen: { origen: string; entraron: number; tocaron: number }[];
   };
-  embudo: { paso: Paso; sesiones: number; pasa: number | null }[];
+  /** `pocosDatos`: el paso anterior (la base del porcentaje) tiene menos de 30 sesiones; false en el primer paso. */
+  embudo: { paso: Paso; sesiones: number; pasa: number | null; pocosDatos: boolean }[];
   aprendizaje: Record<Tramo, Cifra>;
   disposicion: { avisame: number; correos: number };
 }
@@ -132,8 +133,9 @@ export function calcularPanel(filas: FilaEvento[]): Panel {
     ["dejar_correo", correos.size],
   ];
   const embudo = pasos.map(([paso, sesiones], i) => {
-    const anterior = i === 0 ? 0 : pasos[i - 1][1];
-    return { paso, sesiones, pasa: anterior === 0 ? null : sesiones / anterior };
+    if (i === 0) return { paso, sesiones, pasa: null, pocosDatos: false };
+    const anterior = pasos[i - 1][1];
+    return { paso, sesiones, pasa: anterior === 0 ? null : sesiones / anterior, pocosDatos: anterior < MINIMO_CASOS };
   });
 
   return {

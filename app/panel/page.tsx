@@ -144,7 +144,9 @@ function Cifras({ panel, tope }: { panel: Panel; tope: boolean }) {
               <li key={e.paso}>
                 <span>{NOMBRE_PASO[e.paso]}</span>
                 <strong>{numero(e.sesiones)}</strong>
-                <span className={estilos.suave}>{e.pasa === null ? "" : `${porcentaje(e.pasa * 100)} del paso anterior`}</span>
+                <span className={estilos.suave}>{e.pasa === null
+                    ? ""
+                    : `${porcentaje(e.pasa * 100)} del paso anterior${e.pocosDatos ? " · pocos datos todavía" : ""}`}</span>
               </li>
             ))}
           </ol>
@@ -206,7 +208,7 @@ function Tramo({ titulo, cifra, meta }: { titulo: string; cifra: Cifra; meta: bo
       <span>{titulo}</span>
       <strong className={cumple ? estilos.cumple : undefined}>{porcentaje(cifra.porcentaje)}</strong>
       <span className={estilos.suave}>
-        {numero(cifra.casos)} respuestas{cifra.pocosDatos ? " · pocos datos" : ""}
+        {numero(cifra.casos)} respuestas{cifra.pocosDatos ? " · pocos datos todavía" : ""}
       </span>
     </li>
   );

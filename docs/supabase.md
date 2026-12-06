@@ -63,7 +63,7 @@ La página revisa la sesión en el servidor antes de leer nada; recién entonces
 
 - **Usuarios**: sesiones distintas con `entrar`. Una sesión es una pestaña del navegador, no una persona: quien vuelve otro día cuenta otra vez. Meta: 1.000. "Tocaron" = sesiones con `tocar_objeto` (cocina) o `ficha_ganada` (en el living tocar un objeto gana su ficha y no emite `tocar_objeto`).
 - **Por origen**: las sesiones que entraron, agrupadas por `datos.origen` de su primer `entrar` (el video de TikTok del que llegan). Los eventos anteriores a ese dato salen como "sin dato".
-- **Embudo**: entraron → tocaron un objeto → terminaron el living (`cuarto_completo` con `cuarto = "living"`) → dejaron el correo. Cada paso dice qué parte del paso anterior llegó; cada paso cuenta sus propias sesiones, así que con un período corto un paso puede cortar sesiones que entraron antes.
-- **Aprendizaje**: respuestas a la pregunta diaria ¿te acuerdas? (`recuerdo_respuesta`), por días desde que se ganó la ficha: 1-2, 3-6 y 7 o más. Muestra el % de aciertos; con menos de 30 respuestas dice "pocos datos". Meta: más de 70 % a los 7 días.
+- **Embudo**: entraron → tocaron un objeto → terminaron el living (`cuarto_completo` con `cuarto = "living"`) → dejaron el correo. Cada paso dice qué parte del paso anterior llegó (si el paso anterior tiene menos de 30 sesiones, agrega "pocos datos todavía"); cada paso cuenta sus propias sesiones, así que con un período corto un paso puede cortar sesiones que entraron antes.
+- **Aprendizaje**: respuestas a la pregunta diaria ¿te acuerdas? (`recuerdo_respuesta`), por días desde que se ganó la ficha: 1-2, 3-6 y 7 o más. Muestra el % de aciertos; con menos de 30 respuestas dice "pocos datos todavía". Meta: más de 70 % a los 7 días.
 - **Disposición a pagar**: eventos `avisame_casa_te` (el botón "avísame" del final de la casa; todavía no existe, así que da 0) y sesiones que dejaron el correo.
 

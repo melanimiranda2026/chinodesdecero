@@ -2,7 +2,7 @@
 
 ## Variables de entorno
 
-`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL` (ver `.env.example`). Nunca se suben al repo.
+`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL`, `PANEL_CORREOS` (ver `.env.example` y la sección "Panel"). Nunca se suben al repo.
 
 ## Base de datos
 
@@ -48,3 +48,22 @@ Authentication → URL Configuration:
 ## Correo en producción
 
 El correo integrado de Supabase tiene un límite muy bajo y solo sirve para pruebas. Para producción hay que configurar un **SMTP propio** (Authentication → SMTP Settings) con un proveedor de envío, y ajustar los límites de envío por hora.
+
+## Panel
+
+`/panel` muestra las tres cifras del negocio (usuarios, aprendizaje y disposición a pagar). Es privado: no se indexa y a cualquier otra persona le responde 404, como si no existiera.
+
+**Cómo entrar:** dejar tu correo en la web (el formulario de la casa), abrir el enlace que llega al correo y, en ese mismo navegador, ir a `/panel`. El enlace deja la sesión iniciada.
+
+**`PANEL_CORREOS`:** correos que pueden ver el panel, separados por coma (`PANEL_CORREOS=yo@ejemplo.cl,otra@ejemplo.cl`). No distingue mayúsculas. Si falta o está vacía, nadie entra. Ponerla también en Vercel (Settings → Environment Variables) y volver a desplegar.
+
+La página revisa la sesión en el servidor antes de leer nada; recién entonces lee `eventos` con el service role y muestra solo totales (ni filas sueltas ni correos). Lee de a 1.000 filas hasta un tope de 100.000; si se alcanza, lo avisa arriba (elegir un período más corto). Período con `?p=7d`, `?p=30d` (por defecto) o `?p=todo`.
+
+**Qué cuenta cada cifra** (todo dentro del período elegido):
+
+- **Usuarios**: sesiones distintas con `entrar`. Una sesión es una pestaña del navegador, no una persona: quien vuelve otro día cuenta otra vez. Meta: 1.000. "Tocaron" = sesiones con `tocar_objeto` (cocina) o `ficha_ganada` (en el living tocar un objeto gana su ficha y no emite `tocar_objeto`).
+- **Por origen**: las sesiones que entraron, agrupadas por `datos.origen` de su primer `entrar` (el video de TikTok del que llegan). Los eventos anteriores a ese dato salen como "sin dato".
+- **Embudo**: entraron → tocaron un objeto → terminaron el living (`cuarto_completo` con `cuarto = "living"`) → dejaron el correo. Cada paso dice qué parte del paso anterior llegó; cada paso cuenta sus propias sesiones, así que con un período corto un paso puede cortar sesiones que entraron antes.
+- **Aprendizaje**: respuestas a la pregunta diaria ¿te acuerdas? (`recuerdo_respuesta`), por días desde que se ganó la ficha: 1-2, 3-6 y 7 o más. Muestra el % de aciertos; con menos de 30 respuestas dice "pocos datos". Meta: más de 70 % a los 7 días.
+- **Disposición a pagar**: eventos `avisame_casa_te` (el botón "avísame" del final de la casa; todavía no existe, así que da 0) y sesiones que dejaron el correo.
+

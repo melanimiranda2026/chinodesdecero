@@ -1,0 +1,153 @@
+/* Panel privado. Paleta de la marca (marca/paleta.md): chocolate, papel, crema, bermellón, jade. */
+.panel {
+  --bermellon: #c2412d;
+  min-height: 100dvh;
+  padding: 24px 16px 48px;
+  background: var(--m-papel);
+  color: var(--m-chocolate);
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.cabecera h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.periodos {
+  display: flex;
+  gap: 6px;
+}
+
+.periodos a {
+  padding: 6px 12px;
+  border: 2px solid var(--m-chocolate);
+  border-radius: 999px;
+  color: var(--m-chocolate);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.periodos a.activo {
+  background: var(--m-chocolate);
+  color: var(--m-papel);
+}
+
+.periodos a:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.aviso {
+  padding: 12px 16px;
+  border-left: 4px solid var(--bermellon);
+  background: var(--m-crema-clara);
+  margin: 0 0 16px;
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.tarjeta {
+  background: var(--m-crema-clara);
+  border: 2px solid var(--m-crema);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.tarjeta h2 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.tarjeta p {
+  margin: 4px 0;
+}
+
+.grande {
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.suave {
+  opacity: 0.75;
+  font-size: 0.9rem;
+}
+
+.barra {
+  height: 10px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: var(--m-crema);
+  overflow: hidden;
+}
+
+.barra > div {
+  height: 100%;
+  background: var(--m-estanque);
+}
+
+.embudo,
+.tramos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.embudo li,
+.tramos li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.embudo li > :last-child,
+.tramos li > :last-child {
+  grid-column: 1 / -1;
+}
+
+.tramoMeta {
+  padding-top: 8px;
+  border-top: 2px dashed var(--m-crema);
+}
+
+.cumple {
+  color: var(--m-estanque);
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla th,
+.tabla td {
+  padding: 6px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--m-crema);
+}
+
+.tabla th:first-child,
+.tabla td:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+}

@@ -239,11 +239,53 @@ describe("sincronizar con cuartos y fichas", () => {
     expect(r.fichas).toEqual([f1, f2]);
     expect(r.cuartos.living?.tocados).toEqual(["shafa", "yizi"]);
   });
+  it("remoto: lleva las fechas y el recuerdo de ambos lados (fecha más antigua, hechos unidos, ultimoDia máximo)", async () => {
+    const rem = { ...remoto, fechasFichas: { [f1]: "2026-12-03" }, recuerdo: { ultimoDia: "2026-12-05", hechos: [`${f1}@1`] } };
+    const loc = { ...local, fichas: [f1, f2], fechasFichas: { [f1]: "2026-12-01", [f2]: "2026-12-04" }, recuerdo: { ultimoDia: "2026-12-06", hechos: [`${f2}@1`] } };
+    simular(rem);
+    const { sincronizar: s } = await import("@/components/casa/avance");
+    const r = await s(loc, false);
+    expect(r.tipo).toBe("remoto");
+    if (r.tipo !== "remoto") return;
+    expect(r.avance.fechasFichas).toEqual({ [f1]: "2026-12-01", [f2]: "2026-12-04" });
+    expect(r.avance.recuerdo).toEqual({ ultimoDia: "2026-12-06", hechos: [`${f1}@1`, `${f2}@1`] });
+    expect(r.subir).toBe(true);
+  });
+  it("subir: lleva la unión de fechas y recuerdo, también con el servidor vacío", async () => {
+    const rem = { ...remoto, escuchadas: [], fechasFichas: { [f1]: "2026-12-03" }, recuerdo: { hechos: [`${f1}@1`] } };
+    const loc = { ...local, escuchadas: ["a"], fechasFichas: { [f2]: "2026-12-04" }, recuerdo: { ultimoDia: "2026-12-06", hechos: [`${f2}@3`] } };
+    simular(rem);
+    const { sincronizar: s } = await import("@/components/casa/avance");
+    const r = await s(loc, true);
+    expect(r.tipo).toBe("subir");
+    if (r.tipo !== "subir") return;
+    expect(r.fechasFichas).toEqual({ [f1]: "2026-12-03", [f2]: "2026-12-04" });
+    expect(r.recuerdo).toEqual({ ultimoDia: "2026-12-06", hechos: [`${f1}@1`, `${f2}@3`] });
+    simular(null);
+    const { sincronizar: s2 } = await import("@/components/casa/avance");
+    const v = await s2(loc, true);
+    expect(v.tipo === "subir" && v.fechasFichas).toEqual(loc.fechasFichas);
+    expect(v.tipo === "subir" && v.recuerdo).toEqual(loc.recuerdo);
+  });
   it("sin nada local nuevo no pide subir", async () => {
     simular(remoto);
     const { sincronizar: s } = await import("@/components/casa/avance");
     const r = await s(remoto, false);
     expect(r.tipo === "remoto" && r.subir).toBe(false);
+  });
+});
+
+describe("fusionar fechas y recuerdo", () => {
+  const [f1, f2] = todasLasFichas(LIVING);
+  it("gana la fecha más antigua, los hechos se unen y ultimoDia es el máximo", () => {
+    const local = { ...avanceInicial(), fichas: [f1, f2], fechasFichas: { [f1]: "2026-12-02", [f2]: "2026-12-05" }, recuerdo: { ultimoDia: "2026-12-04", hechos: [`${f1}@1`] } };
+    const remoto = { ...avanceInicial(), fichas: [f1], fechasFichas: { [f1]: "2026-12-01" }, recuerdo: { ultimoDia: "2026-12-06", hechos: [`${f1}@1`, `${f1}@3`] } };
+    const f = fusionar(local, remoto, false);
+    expect(f.fechasFichas).toEqual({ [f1]: "2026-12-01", [f2]: "2026-12-05" });
+    expect(f.recuerdo).toEqual({ ultimoDia: "2026-12-06", hechos: [`${f1}@1`, `${f1}@3`] });
+  });
+  it("sin ultimoDia en ningún lado no lo inventa", () => {
+    expect(fusionar(avanceInicial(), avanceInicial(), false).recuerdo).toEqual({ hechos: [] });
   });
 });
 

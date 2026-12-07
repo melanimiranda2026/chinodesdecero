@@ -140,7 +140,7 @@
   width: min(100%, 360px);
   padding: 18px 18px 16px;
   /* tablas de madera: vetas finas y una junta cada 44 px */
-  background-color: var(--m-cacao);
+  background-color: var(--tinta);
   background-image:
     repeating-linear-gradient(180deg, transparent 0 41px, rgba(30, 8, 4, 0.55) 41px 44px),
     repeating-linear-gradient(176deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 9px),

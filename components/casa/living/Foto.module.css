@@ -16,7 +16,7 @@
   padding: 3.2%;
   border-radius: 14px;
   background: linear-gradient(135deg, #d4a16b, #b98754);
-  border: 3px solid var(--m-tinta);
+  border: 3px solid var(--tinta);
   box-shadow: 0 10px 24px rgba(74, 42, 28, 0.3);
 }
 /* el paspartú crema y la foto */
@@ -25,7 +25,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  border: 3px solid var(--m-tinta);
+  border: 3px solid var(--tinta);
   border-radius: 6px;
   outline: 10px solid #fff8ec;
   outline-offset: -13px;
@@ -39,7 +39,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--m-naranja);
-  border: 2px solid var(--m-tinta);
+  border: 2px solid var(--tinta);
 }
 .colina {
   position: absolute;
@@ -49,7 +49,7 @@
   height: 32%;
   border-radius: 50% 50% 4px 4px / 40% 40% 4px 4px;
   background: #a5c391;
-  border-top: 2px solid var(--m-tinta);
+  border-top: 2px solid var(--tinta);
 }
 
 /* cada pariente es un botón: la vaca con su adorno; los hermanos adelante (más chicos y más abajo) */
@@ -68,7 +68,7 @@
   border-radius: 40%;
   touch-action: manipulation;
 }
-.pariente:focus-visible { outline: 3px dashed var(--m-lavanda-osc); outline-offset: 2px; }
+.pariente:focus-visible { outline: 3px dashed var(--foco); outline-offset: 2px; }
 .vaca {
   position: absolute;
   inset: 0;

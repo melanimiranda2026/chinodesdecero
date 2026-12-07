@@ -3,9 +3,11 @@
   /* colores principales de la web: paleta "mantel" de los videos (chocolate, crema, lavanda, matcha) */
   --tinta: #44120a; /* = --m-chocolate */
   --papel: #fff6ea; /* = --m-papel */
-  --fondo: #d6cbec; /* lavanda clara del papel de pared */
-  --boton: #7e62b8; /* = --m-lavanda-osc: botones principales (texto blanco) */
-  --foco: #7e62b8; /* borde de foco del teclado */
+  --fondo: #fff6ea; /* = --papel: fondo liso de las páginas */
+  --boton: #c2412d; /* bermellón: botones principales (texto --papel) */
+  --boton-osc: #a3331f; /* solo borde/sombra inferior del botón */
+  --berm: #c2412d; /* bermellón de la marca (sello) */
+  --foco: #258574; /* jade: borde de foco del teclado */
   --t1: #e0473c;
   --t2: #e8930c;
   --t3: #2e9b57;
@@ -13,9 +15,7 @@
   --t5: #8c8c8c;
 
   /* paleta "mantel" de la casa (components/casa/paleta.ts, la misma de los videos); los tonos de arriba no cambian */
-  --m-tinta: #4e2414;
   --m-chocolate: #44120a;
-  --m-cacao: #5d321b;
   --m-crema: #f7d7b3;
   --m-crema-clara: #fcebd6;
   --m-papel: #fff6ea;
@@ -53,18 +53,14 @@ body {
   font-weight: 700;
 }
 
-/* Papel de pared: lavanda clara con lunares crema (como la esquina del mantel de los videos). */
+/* Papel liso de las páginas. */
 .papel-mural {
   background-color: var(--fondo);
-  background-image: radial-gradient(circle, var(--m-crema-clara) 3.5px, transparent 4px),
-    radial-gradient(circle, var(--m-crema-clara) 3.5px, transparent 4px);
-  background-size: 36px 36px;
-  background-position: 0 0, 18px 18px;
   /* las páginas cortas igual llenan la pantalla (si no, abajo se ve el chocolate del body) */
   min-height: calc(100svh - var(--alto-menu));
 }
 /* enlaces sueltos dentro del texto (el correo, por ejemplo) */
-.papel-mural a:not([class]) { color: var(--m-lavanda-osc); }
+.papel-mural a:not([class]) { color: var(--berm); }
 
 /* Vaca: respira siempre; salta cuando se emociona. */
 .vaca-cuerpo { animation: respira-vaca 3s ease-in-out infinite; }

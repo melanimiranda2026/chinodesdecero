@@ -7,6 +7,7 @@ import {
   calcularPanel,
   desdeDe,
   EVENTOS_PANEL,
+  INICIO_LIMPIO,
   type Cifra,
   type FilaEvento,
   type Panel,
@@ -110,6 +111,9 @@ export default async function PaginaPanel({ searchParams }: { searchParams: Prom
           ))}
         </nav>
       </header>
+      <p className={estilos.nota}>
+        Cuenta desde el {INICIO_LIMPIO.toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Santiago" })}. Los navegadores marcados con ?yo=1 no cuentan.
+      </p>
       {"error" in lectura ? (
         <p className={estilos.aviso}>{lectura.error}</p>
       ) : (

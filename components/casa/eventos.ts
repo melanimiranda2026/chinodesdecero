@@ -13,6 +13,23 @@ let cola: Evento[] = [];
 let temporizador: ReturnType<typeof setInterval> | null = null;
 let escuchando = false;
 
+const CLAVE_DUENA = "cdc.duena";
+
+/**
+ * Lee `?yo=1` (marca este navegador como de la dueña) o `?yo=0` (quita la marca) y dice si está marcado.
+ * Un navegador marcado no envía eventos, para que sus pruebas no cuenten en el panel.
+ */
+export function esDuena(): boolean {
+  try {
+    const yo = new URLSearchParams(window.location.search).get("yo");
+    if (yo === "1") localStorage.setItem(CLAVE_DUENA, "1");
+    else if (yo === "0") localStorage.removeItem(CLAVE_DUENA);
+    return localStorage.getItem(CLAVE_DUENA) === "1";
+  } catch {
+    return false;
+  }
+}
+
 function sesion(): string {
   try {
     let s = sessionStorage.getItem("cdc.sesion");
@@ -52,6 +69,7 @@ export function enviarEventos(salida = false): void {
 export function registrar(nombre: NombreEvento, datos?: object): void {
   try {
     if (!validos.has(nombre)) return;
+    if (typeof window !== "undefined" && esDuena()) return;
     cola.push(datos ? { nombre, datos: datos as Record<string, unknown> } : { nombre });
     if (typeof window === "undefined") return;
     if (!escuchando) {

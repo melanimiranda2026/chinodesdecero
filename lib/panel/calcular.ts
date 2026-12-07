@@ -8,11 +8,15 @@ export type Periodo = "7d" | "30d" | "todo";
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
-/** Desde cuándo leer eventos para el período; null = sin límite. */
-export function desdeDe(periodo: Periodo, ahora: Date): Date | null {
-  if (periodo === "todo") return null;
-  const dias = periodo === "7d" ? 7 : 30;
-  return new Date(ahora.getTime() - dias * DIA_MS);
+/** El panel no cuenta nada antes de esta fecha: lo anterior mezcla las pruebas de la dueña. 8 dic. 2026, hora de Chile. */
+export const INICIO_LIMPIO = new Date("2026-12-08T00:00:00-03:00");
+
+/** Desde cuándo leer eventos para el período, nunca antes de `inicio`; null = sin límite. */
+export function desdeDe(periodo: Periodo, ahora: Date, inicio: Date | null = INICIO_LIMPIO): Date | null {
+  const dias = periodo === "7d" ? 7 : periodo === "30d" ? 30 : null;
+  const desde = dias === null ? null : new Date(ahora.getTime() - dias * DIA_MS);
+  if (!inicio) return desde;
+  return desde && desde > inicio ? desde : inicio;
 }
 
 export interface FilaEvento {

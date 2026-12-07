@@ -1,4 +1,4 @@
-import { calcularPanel, desdeDe, type FilaEvento } from "@/lib/panel/calcular";
+import { calcularPanel, desdeDe, INICIO_LIMPIO, type FilaEvento } from "@/lib/panel/calcular";
 
 let n = 0;
 function fila(sesion: string, nombre: string, datos: Record<string, unknown> | null = null): FilaEvento {
@@ -103,11 +103,21 @@ test("avisame cuenta eventos avisame_casa_te", () => {
   expect(p.disposicion.avisame).toBe(3);
 });
 
+test("desdeDe: nunca cuenta antes del inicio limpio (8 dic. 2026, hora de Chile)", () => {
+  expect(INICIO_LIMPIO.toISOString()).toBe("2026-12-08T03:00:00.000Z");
+  const ahora = new Date("2026-12-10T12:00:00Z");
+  expect(desdeDe("7d", ahora)?.toISOString()).toBe("2026-12-08T03:00:00.000Z");
+  expect(desdeDe("30d", ahora)?.toISOString()).toBe("2026-12-08T03:00:00.000Z");
+  expect(desdeDe("todo", ahora)?.toISOString()).toBe("2026-12-08T03:00:00.000Z");
+  const despues = new Date("2027-01-31T12:00:00Z");
+  expect(desdeDe("7d", despues)?.toISOString()).toBe("2027-01-24T12:00:00.000Z");
+});
+
 test("desdeDe: 7d y 30d restan días; todo no tiene límite", () => {
   const ahora = new Date("2026-12-06T12:00:00Z");
-  expect(desdeDe("7d", ahora)?.toISOString()).toBe("2026-11-29T12:00:00.000Z");
-  expect(desdeDe("30d", ahora)?.toISOString()).toBe("2026-11-06T12:00:00.000Z");
-  expect(desdeDe("todo", ahora)).toBeNull();
+  expect(desdeDe("7d", ahora, null)?.toISOString()).toBe("2026-11-29T12:00:00.000Z");
+  expect(desdeDe("30d", ahora, null)?.toISOString()).toBe("2026-11-06T12:00:00.000Z");
+  expect(desdeDe("todo", ahora, null)).toBeNull();
 });
 
 test("embudo: pocos datos si el paso anterior tiene menos de 30 sesiones", () => {

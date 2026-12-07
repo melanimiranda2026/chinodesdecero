@@ -54,6 +54,12 @@
   margin: 0 0 16px;
 }
 
+.nota {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
 .tarjetas {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));

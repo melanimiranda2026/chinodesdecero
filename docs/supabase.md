@@ -59,6 +59,8 @@ El correo integrado de Supabase tiene un límite muy bajo y solo sirve para prue
 
 La página revisa la sesión en el servidor antes de leer nada; recién entonces lee `eventos` con el service role y muestra solo totales (ni filas sueltas ni correos). Lee de a 1.000 filas hasta un tope de 100.000; si se alcanza, lo avisa arriba (elegir un período más corto). Período con `?p=7d`, `?p=30d` (por defecto) o `?p=todo`.
 
+**Sin las pruebas de la dueña:** abrir `/?yo=1` una vez en cada navegador propio lo marca (queda en `localStorage`, clave `cdc.duena`) y desde ahí no envía eventos. `/?yo=0` quita la marca. Además el panel no cuenta nada antes del 8 dic. 2026 (`INICIO_LIMPIO` en `lib/panel/calcular.ts`), porque lo anterior mezcla pruebas.
+
 **Qué cuenta cada cifra** (todo dentro del período elegido):
 
 - **Usuarios**: sesiones distintas con `entrar`. Una sesión es una pestaña del navegador, no una persona: quien vuelve otro día cuenta otra vez. Meta: 1.000. "Tocaron" = sesiones con `tocar_objeto` (cocina) o `ficha_ganada` (en el living tocar un objeto gana su ficha y no emite `tocar_objeto`).

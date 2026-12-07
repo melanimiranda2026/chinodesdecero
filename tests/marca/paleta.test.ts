@@ -40,4 +40,15 @@ describe("paleta de marca", () => {
     expect(css).toContain("--boton: #c2412d");
     expect(css).toContain("--tinta: #44120a");
   });
+
+  test("sobre el fondo --boton solo texto papel (nunca #fff ni white)", () => {
+    const css = [...archivos("app", ".css"), ...archivos("components", ".css")];
+    const hallazgos = css.flatMap((ruta) => {
+      const reglas = readFileSync(ruta, "utf8").match(/[^{}]*\{[^{}]*\}/g) ?? [];
+      return reglas
+        .filter((r) => /background(-color)?\s*:[^;]*var\(--boton/.test(r) && /(^|[;{\s])color\s*:\s*(#fff(fff)?|white)\b/i.test(r))
+        .map((r) => `${ruta}: ${r.trim().split("{")[0].trim()}`);
+    });
+    expect(hallazgos).toEqual([]);
+  });
 });

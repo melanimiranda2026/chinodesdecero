@@ -8,7 +8,7 @@
  */
 export const PALETA = {
   chocolate: "#44120A",
-  cacao: "#44120A",
+  cacao: "#5D321B", // solo arte (scripts/iso/dibujo.ts): no usar como tinta de interfaz, usar --tinta
   crema: "#F7D7B3",
   cremaClara: "#FCEBD6",
   matcha: "#B7B666",

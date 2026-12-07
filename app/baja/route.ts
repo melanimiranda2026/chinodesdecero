@@ -9,7 +9,7 @@ function pagina(titulo: string, texto: string, status: number) {
 <style>body{margin:0;min-height:100svh;display:grid;place-items:center;background:#FFF6E6;color:#4A2A1C;font-family:system-ui,sans-serif;padding:16px}
 main{max-width:420px;text-align:center;border:3px solid #4A2A1C;border-radius:18px;padding:24px;background:#fff}
 h1{font-size:1.4rem;margin:0 0 12px}p{line-height:1.5}a{color:#3A6FD6;font-weight:700}</style></head>
-<body><main><h1>${titulo}</h1><p>${texto}</p><p><a href="/">Volver a la casa</a></p></main></body></html>`;
+<body><main><h1>${titulo}</h1><p>${texto}</p><p><a href="/inmersion">Volver a la casa</a></p></main></body></html>`;
   return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 

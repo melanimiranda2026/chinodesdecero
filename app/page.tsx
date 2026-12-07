@@ -1,18 +1,10 @@
-import { Portada } from "@/components/pagina/Portada";
-import { Pie } from "@/components/pagina/Pie";
-import { Aprendiendo } from "@/components/pagina/Aprendiendo";
-import { contarAprendiendo } from "@/lib/aprendiendo";
-import styles from "@/components/pagina/pagina.module.css";
+import Link from "next/link";
 
-export default async function Home() {
-  const { total } = await contarAprendiendo();
+/** Placeholder: la landing real llega en la Task 4. */
+export default function Home() {
   return (
     <main className="papel-mural">
-      {/* Landing corta: el juego y el pie (guardar avance). El método vive en /sobre. */}
-      <Portada contador={total > 0 ? <Aprendiendo total={total} /> : undefined} />
-      <div className={styles.pagina}>
-        <Pie />
-      </div>
+      <Link href="/inmersion">Entrar a la casa</Link>
     </main>
   );
 }

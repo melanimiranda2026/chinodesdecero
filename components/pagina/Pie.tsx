@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Correo } from "./Correo";
 import { Adorno } from "./Adorno";
 import { TIKTOK, YOUTUBE } from "./contenido";
@@ -23,7 +22,7 @@ export function Pie() {
         <Correo origen="pie" />
       </div>
       <p className={styles.firma}>
-        chino con la vaca · Método Jìn <span className={styles.hzChico}>浸</span> · <Link href="/sobre">Sobre nosotros</Link> ·{" "}
+        chino con la vaca ·{" "}
         <a href={TIKTOK.url} target="_blank" rel="noopener noreferrer">
           TikTok
         </a>{" "}

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Sobre } from "@/components/pagina/Sobre";
+import { Puzzle } from "@/components/puzzle/Puzzle";
 
-const TITULO = "Sobre nosotros · Chino con la vaca";
-const DESCRIPCION = "Un canal de TikTok que enseña chino mandarín a hispanohablantes, con una vaca dibujada a crayón como profe.";
+const TITULO = "Lógica · Chino con la vaca";
+const DESCRIPCION =
+  "El chino es como un puzzle: cada pieza tiene su lugar. Ordena frases, preguntas, pasado y futuro, y escucha a la vaca decirlas.";
 
 export const metadata: Metadata = {
   title: TITULO,
@@ -10,10 +11,10 @@ export const metadata: Metadata = {
   openGraph: { title: TITULO, description: DESCRIPCION, locale: "es_CL", type: "website", siteName: "Chino con la vaca" },
 };
 
-export default function PaginaSobre() {
+export default function PaginaLogica() {
   return (
     <main className="papel-mural">
-      <Sobre />
+      <Puzzle />
     </main>
   );
 }

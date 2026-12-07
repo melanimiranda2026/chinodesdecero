@@ -95,12 +95,12 @@ export async function GET(req: Request) {
     }
     if (error) {
       console.error("callback:", codigoError(error));
-      return ir("/?enlace=fallo");
+      return ir("/inmersion?enlace=fallo");
     }
   } catch (e) {
     console.error("callback:", codigoError(e));
-    return ir("/?enlace=fallo");
+    return ir("/inmersion?enlace=fallo");
   }
   await alConfirmar(user);
-  return ir("/?bienvenida=1");
+  return ir("/inmersion?bienvenida=1");
 }

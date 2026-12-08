@@ -48,7 +48,7 @@ describe("textos de 小牛", () => {
     expect(TEXTOS.sobre.map(({ zh, py, es }) => ({ zh, py, es }))).toEqual([
       { zh: "你好！我是小牛，你的中文老师。", py: "Nǐ hǎo! Wǒ shì Xiǎo Niú, nǐ de Zhōngwén lǎoshī.", es: "¡Hola! Soy 小牛, tu profe de chino." },
       { zh: "我只说中文。看图，你就懂！", py: "Wǒ zhǐ shuō Zhōngwén. Kàn tú, nǐ jiù dǒng!", es: "Solo hablo chino. ¡Mira el dibujo y me entiendes!" },
-      { zh: "别担心，我帮你复习。", py: "Bié dānxīn, wǒ bāng nǐ fùxí.", es: "Tranquilo: yo te ayudo a repasar." },
+      { zh: "别担心，我帮你复习。", py: "Bié dānxīn, wǒ bāng nǐ fùxí.", es: "No te preocupes: yo te ayudo a repasar." },
     ]);
   });
 });

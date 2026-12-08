@@ -39,7 +39,7 @@ export const TEXTOS = {
       id: "sobre-repaso",
       zh: "别担心，我帮你复习。",
       py: "Bié dānxīn, wǒ bāng nǐ fùxí.",
-      es: "Tranquilo: yo te ayudo a repasar.",
+      es: "No te preocupes: yo te ayudo a repasar.",
     },
   ] satisfies Frase[],
   /** "Lo que vas a hacer": ejercicios reales de la casa y del puzzle (palabras de sus datos). */

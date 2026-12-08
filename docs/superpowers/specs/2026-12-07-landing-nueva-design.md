@@ -72,7 +72,7 @@ Celular primero (360 px); en escritorio la misma secuencia, más ancha.
 | Portada | 欢迎来我家！ | Huānyíng lái wǒ jiā! | ¡Te doy la bienvenida a mi casa! |
 | Sobre Niu Niu 1 | 你好！我是小牛，你的中文老师。 | Nǐ hǎo! Wǒ shì Xiǎo Niú, nǐ de Zhōngwén lǎoshī. | ¡Hola! Soy 小牛, tu profe de chino. |
 | Sobre Niu Niu 2 | 我只说中文。看图，你就懂！ | Wǒ zhǐ shuō Zhōngwén. Kàn tú, nǐ jiù dǒng! | Solo hablo chino. ¡Mira el dibujo y me entiendes! |
-| Sobre Niu Niu 3 | 别担心，我帮你复习。 | Bié dānxīn, wǒ bāng nǐ fùxí. | Tranquilo: yo te ayudo a repasar. |
+| Sobre Niu Niu 3 | 别担心，我帮你复习。 | Bié dānxīn, wǒ bāng nǐ fùxí. | No te preocupes: yo te ayudo a repasar. |
 
 ## 6. Restricciones que no se pueden romper
 

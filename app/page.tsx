@@ -1,10 +1,12 @@
-import Link from "next/link";
+import { PrimeraPantalla } from "@/components/landing/PrimeraPantalla";
+import { contarAprendiendo } from "@/lib/aprendiendo";
 
-/** Placeholder: la landing real llega en la Task 4. */
-export default function Home() {
+/** La landing: no carga el juego (la casa vive en /inmersion). */
+export default async function Home() {
+  const { total } = await contarAprendiendo();
   return (
     <main className="papel-mural">
-      <Link href="/inmersion">Entrar a la casa</Link>
+      <PrimeraPantalla total={total} />
     </main>
   );
 }

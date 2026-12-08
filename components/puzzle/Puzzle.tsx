@@ -508,8 +508,8 @@ function SinVasos({
               Repasar un nivel ganado
             </button>
           )}
-          <Link href="/" className={styles.botonSuave}>
-            Jugar en la cocina
+          <Link href="/inmersion" className={styles.botonSuave}>
+            Entrar a la casa
           </Link>
         </div>
         {!correoLleno &&

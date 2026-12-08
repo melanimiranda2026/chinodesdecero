@@ -1,18 +1,24 @@
-import { Portada } from "@/components/pagina/Portada";
-import { Pie } from "@/components/pagina/Pie";
-import { Aprendiendo } from "@/components/pagina/Aprendiendo";
+import { PrimeraPantalla } from "@/components/landing/PrimeraPantalla";
+import { LoQueHaras } from "@/components/landing/LoQueHaras";
+import { Inmersion } from "@/components/landing/Inmersion";
+import { Logica } from "@/components/landing/Logica";
+import { SobreNiuNiu } from "@/components/landing/SobreNiuNiu";
+import { Videos } from "@/components/landing/Videos";
+import { Final } from "@/components/landing/Final";
 import { contarAprendiendo } from "@/lib/aprendiendo";
-import styles from "@/components/pagina/pagina.module.css";
 
+/** La landing: no carga el juego (la casa vive en /inmersion). */
 export default async function Home() {
   const { total } = await contarAprendiendo();
   return (
     <main className="papel-mural">
-      {/* Landing corta: el juego y el pie (guardar avance). El método vive en /sobre. */}
-      <Portada contador={total > 0 ? <Aprendiendo total={total} /> : undefined} />
-      <div className={styles.pagina}>
-        <Pie />
-      </div>
+      <PrimeraPantalla total={total} />
+      <LoQueHaras />
+      <Inmersion />
+      <Logica />
+      <SobreNiuNiu total={total} />
+      <Videos />
+      <Final />
     </main>
   );
 }

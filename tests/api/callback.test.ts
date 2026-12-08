@@ -30,7 +30,7 @@ describe("GET /auth/callback", () => {
   it("token_hash válido → verifyOtp y /?bienvenida=1", async () => {
     const r = await conToken();
     expect(verifyOtp).toHaveBeenCalledWith({ type: "email", token_hash: "abc" });
-    expect(destino(r)).toBe("/?bienvenida=1");
+    expect(destino(r)).toBe("/inmersion?bienvenida=1");
   });
   it("type magiclink también vale", async () => {
     await ir("?token_hash=abc&type=magiclink");
@@ -39,21 +39,21 @@ describe("GET /auth/callback", () => {
   it("verifyOtp falla → /?enlace=fallo y no toca suscriptores", async () => {
     falso.poner("suscriptores", { email: "ana@b.cl", consentimiento: true });
     verifyOtp.mockResolvedValue({ data: { user: null }, error: { code: "otp_expired" } });
-    expect(destino(await conToken())).toBe("/?enlace=fallo");
+    expect(destino(await conToken())).toBe("/inmersion?enlace=fallo");
     expect(falso.fila("suscriptores", "ana@b.cl")?.consentimiento_confirmado).toBeUndefined();
   });
   it("type fuera de email/magiclink → no verifica y falla", async () => {
     const r = await ir("?token_hash=abc&type=recovery");
     expect(verifyOtp).not.toHaveBeenCalled();
-    expect(destino(r)).toBe("/?enlace=fallo");
+    expect(destino(r)).toBe("/inmersion?enlace=fallo");
   });
   it("code como respaldo", async () => {
     const r = await ir("?code=zzz");
     expect(exchangeCodeForSession).toHaveBeenCalledWith("zzz");
-    expect(destino(r)).toBe("/?bienvenida=1");
+    expect(destino(r)).toBe("/inmersion?bienvenida=1");
   });
   it("sin parámetros → fallo", async () => {
-    expect(destino(await ir(""))).toBe("/?enlace=fallo");
+    expect(destino(await ir(""))).toBe("/inmersion?enlace=fallo");
   });
 });
 
@@ -72,7 +72,7 @@ describe("callback: doble opt-in", () => {
     falso.poner("suscriptores", { email: "ana@b.cl", consentimiento: true });
     falso.fallar.add("suscriptores");
     vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(destino(await conToken())).toBe("/?bienvenida=1");
+    expect(destino(await conToken())).toBe("/inmersion?bienvenida=1");
   });
 });
 
@@ -115,7 +115,7 @@ describe("callback: avance entre dispositivos", () => {
     falso.poner("suscriptores", { email: "ana@b.cl", consentimiento: true, avance_pendiente: avance(["a"]) });
     falso.fallar.add("avance");
     vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(destino(await conToken())).toBe("/?bienvenida=1");
+    expect(destino(await conToken())).toBe("/inmersion?bienvenida=1");
     const f = falso.fila("suscriptores", "ana@b.cl");
     expect(f?.avance_pendiente).toEqual(avance(["a"]));
     expect(f?.consentimiento_confirmado).toBe(true);

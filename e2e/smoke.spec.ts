@@ -13,13 +13,25 @@ const tocable = (c: Caja): Caja => {
 };
 
 /** Sin red de verdad: el correo responde 200 y los eventos no hacen ruido. Devuelve los cuerpos enviados al correo. */
+const eventos: unknown[] = [];
 async function prepararRed(page: Page) {
   const correos: unknown[] = [];
+  eventos.length = 0;
   await page.route("**/api/suscribir", async (route) => {
     correos.push(route.request().postDataJSON());
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
   });
-  await page.route("**/api/eventos", (route) => route.fulfill({ status: 204, body: "" }));
+  await page.route("**/api/eventos", (route) => {
+    const cuerpo = route.request().postData();
+    if (cuerpo) {
+      try {
+        eventos.push(JSON.parse(cuerpo));
+      } catch {
+        // cuerpo que no es JSON: no es un evento
+      }
+    }
+    return route.fulfill({ status: 204, body: "" });
+  });
   return correos;
 }
 
@@ -31,11 +43,11 @@ async function jugar(page: Page) {
 }
 
 /**
- * Abre `/`, ve la casa entera quieta con el Play, lo toca y espera el cuarto. La entrada se mira con movimiento
+ * Abre `/inmersion`, ve la casa entera quieta con el Play, lo toca y espera el cuarto. La entrada se mira con movimiento
  * (dura ~2 s y se alcanza a ver); apenas se vio, vuelve el movimiento reducido para el cuarto (los objetos no
  * "respiran" y el toque no necesita force).
  */
-async function abrirCasa(page: Page, cuarto: "living" | "cocina", ir: () => Promise<unknown> = () => page.goto("/")) {
+async function abrirCasa(page: Page, cuarto: "living" | "cocina", ir: () => Promise<unknown> = () => page.goto("/inmersion")) {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await ir();
   const entrada = page.locator("[data-entrada]");
@@ -179,7 +191,7 @@ test("en el living, el reloj solar, la bandeja y el minimapa no tapan objetos, l
 
 test("landing: la ventana del juego a la vista, tocar el 沙发, sin scroll horizontal y hasta el pie", async ({ page }) => {
   await prepararRed(page);
-  await page.goto("/");
+  await page.goto("/inmersion");
   await expect(page.getByRole("heading", { level: 1, name: "Tus primeras palabras en chino, jugando" })).toBeAttached();
   await jugar(page);
   const ventana = page.locator("[data-ventana]");
@@ -207,7 +219,7 @@ test("landing: la ventana del juego a la vista, tocar el 沙发, sin scroll hori
 
 test("全屏 llena la pantalla, bloquea el scroll y vuelve", async ({ page }) => {
   await prepararRed(page);
-  await page.goto("/");
+  await page.goto("/inmersion");
   const ventana = page.locator("[data-ventana]");
   await jugar(page);
   await expect(ventana.locator('[data-cuarto-motor="living"]')).toBeVisible({ timeout: 10_000 });
@@ -235,6 +247,10 @@ test("metadatos, ícono y zonas táctiles de la landing", async ({ page }) => {
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /reconoces/);
   await expect(page.locator('link[rel="icon"][type="image/png"]')).toHaveCount(1);
   await expect(page.getByRole("link", { name: "Bajar" })).toHaveCount(0);
+  // /inmersion tiene su propia metadata
+  await page.goto("/inmersion");
+  await expect(page).toHaveTitle("Inmersión · Chino con la vaca");
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "es_CL");
   // zonas táctiles de la landing ≥ 44 px
   const ventana = page.locator("[data-ventana]");
   for (const nombre of ["静音", "全屏", "开始"]) {
@@ -253,7 +269,7 @@ test("metadatos, ícono y zonas táctiles de la landing", async ({ page }) => {
 
 test("客厅: la mesa de 50 palabras cabe sin scroll horizontal, fichas ≥ 44 px y la ficha de 咖啡", async ({ page }, info) => {
   await prepararRed(page);
-  await page.goto("/");
+  await page.goto("/inmersion");
   // la casa entera (Play) y luego el living: la mesa se abre tocando el 桌子
   await jugar(page);
   await expect(living(page)).toBeVisible({ timeout: 10_000 });
@@ -345,4 +361,48 @@ test("en el living, la foto de la familia: 这是我妈妈 al tocar a mamá, en 
   await expect(foto.getByRole("status")).toHaveAttribute("aria-label", "这是我妈妈");
   expect(await sinScrollHorizontal(page)).toBe(true);
   await page.screenshot({ path: `${process.env.SMOKE_SHOTS ?? "test-results"}/foto-${info.project.name}.png` });
+});
+
+test("landing: titular, enlace y contador a la vista en la primera pantalla, sin scroll horizontal", async ({ page }) => {
+  await page.route("**/api/eventos", (route) => route.fulfill({ status: 204, body: "" }));
+  await page.goto("/");
+  const vp = page.viewportSize()!;
+  const h1 = page.getByRole("heading", { level: 1, name: "Aquí vives el chino." });
+  const enlace = page.getByRole("link", { name: "Entrar a la casa" }).first();
+  await expect(h1).toBeInViewport();
+  await expect(enlace).toBeInViewport();
+  const e = (await enlace.boundingBox())!;
+  expect(e.y + e.height).toBeLessThanOrEqual(vp.height);
+  expect(e.height).toBeGreaterThanOrEqual(44);
+  // el contador solo existe si hay gente (con 0 no se muestra): si está, cabe en la ventana inicial
+  const contador = page.getByText("aprendiendo con nosotros");
+  if (await contador.count()) {
+    const c = (await contador.first().boundingBox())!;
+    expect(c.y + c.height).toBeLessThanOrEqual(vp.height);
+  }
+  expect(await sinScrollHorizontal(page)).toBe(true);
+});
+
+test("redirecciones: /?bienvenida=1, /sobre y /puzzle", async ({ page }) => {
+  await prepararRed(page);
+  // la casa borra ?bienvenida= de la barra al mostrarla: se mira la redirección misma, no la URL final
+  const r = await page.request.get("/?bienvenida=1", { maxRedirects: 0 });
+  expect(r.status()).toBe(307);
+  expect(r.headers()["location"]).toMatch(/\/inmersion\?bienvenida=1$/);
+  await page.goto("/sobre");
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/puzzle");
+  await expect(page).toHaveURL(/\/logica$/);
+});
+
+test("landing: 'Entrar a la casa' lleva a /inmersion con el Play, y la casa registra el origen de ?v=", async ({ page }) => {
+  await prepararRed(page);
+  await page.goto("/?v=prueba-e2e");
+  await page.getByRole("link", { name: "Entrar a la casa" }).first().click();
+  await expect(page).toHaveURL(/\/inmersion/);
+  await expect(page.locator("[data-entrada]").getByRole("button", { name: "开始" })).toBeVisible();
+  await jugar(page);
+  await expect.poll(() => eventos.some((ev) => JSON.stringify(ev).includes('"entrar"')), { timeout: 15_000 }).toBe(true);
+  const entrar = eventos.find((ev) => JSON.stringify(ev).includes('"entrar"'));
+  expect(JSON.stringify(entrar)).toContain("prueba-e2e");
 });

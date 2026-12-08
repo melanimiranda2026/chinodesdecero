@@ -31,3 +31,27 @@ export function origenDe(url: string, referente: string): string {
   }
   return "directo";
 }
+
+const CLAVE_ORIGEN = "cdc.origen";
+
+/** Guarda el origen de la visita al abrir la primera página de la pestaña; no pisa uno ya guardado. Nunca lanza. */
+export function guardarOrigen(url: string, referente: string): void {
+  try {
+    if (sessionStorage.getItem(CLAVE_ORIGEN) === null) {
+      sessionStorage.setItem(CLAVE_ORIGEN, origenDe(url, referente));
+    }
+  } catch {
+    // sin sessionStorage: se calcula al vuelo
+  }
+}
+
+/** El origen guardado al llegar, o el calculado ahora si no hay. Nunca lanza. */
+export function origenGuardado(url: string, referente: string): string {
+  try {
+    const guardado = sessionStorage.getItem(CLAVE_ORIGEN);
+    if (guardado) return guardado;
+  } catch {
+    // sin sessionStorage
+  }
+  return origenDe(url, referente);
+}

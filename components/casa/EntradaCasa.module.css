@@ -41,7 +41,7 @@
   .play:hover { transform: translate(-50%, -50%) scale(1.05) rotate(-2deg); }
 }
 .play:active { transform: translate(-50%, -46%) scale(0.92); transition-duration: 60ms; }
-.play:focus-visible { outline: 3px solid var(--m-lavanda-osc); outline-offset: 4px; }
+.play:focus-visible { outline: 3px solid var(--foco); outline-offset: 4px; }
 .respira {
   display: block;
   width: 100%;

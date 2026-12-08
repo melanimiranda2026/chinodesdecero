@@ -138,7 +138,7 @@ describe("Puzzle", () => {
     expect(document.querySelector('button[data-pieza="2"]')).toBeTruthy(); // sigue en la bandeja
   });
 
-  it("sin vasos, 'Jugar en la cocina' lleva a la casa (/) sin eventos de pestaña", async () => {
+  it("sin vasos, 'Entrar a la casa' lleva a la casa (/inmersion) sin eventos de pestaña", async () => {
     localStorage.setItem(CLAVE_PUZZLE, JSON.stringify({ ganados: [], perfectos: [], vasos: { vasos: 1, desde: Date.now() }, correoLleno: false }));
     const elegido = vi.fn();
     window.addEventListener("cdc:juego", elegido);
@@ -149,8 +149,8 @@ describe("Puzzle", () => {
     fireEvent.click(screen.getByRole("button", { name: /A armar/ }));
     fireEvent.click(document.querySelector<HTMLButtonElement>('button[data-pieza="2"]')!);
     await avanzar(10);
-    const cocina = screen.getByRole("link", { name: "Jugar en la cocina" });
-    expect(cocina.getAttribute("href")).toBe("/");
+    const cocina = screen.getByRole("link", { name: "Entrar a la casa" });
+    expect(cocina.getAttribute("href")).toBe("/inmersion");
     fireEvent.click(cocina);
     expect(elegido).not.toHaveBeenCalled();
     window.removeEventListener("cdc:juego", elegido);

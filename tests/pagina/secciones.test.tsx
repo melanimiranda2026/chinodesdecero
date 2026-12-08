@@ -4,23 +4,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const registrar = vi.fn();
 vi.mock("@/components/casa/eventos", () => ({ registrar: (...a: unknown[]) => registrar(...a) }));
 
-import { Metodo } from "@/components/pagina/Metodo";
 import { Pie } from "@/components/pagina/Pie";
-import { Sobre } from "@/components/pagina/Sobre";
-import { METODO, TIKTOK, YOUTUBE } from "@/components/pagina/contenido";
+import { TIKTOK, YOUTUBE } from "@/components/pagina/contenido";
 
 describe("secciones de la página", () => {
   beforeEach(() => registrar.mockClear());
 
-  it("el método muestra su título y sus tres ideas", () => {
-    render(<Metodo />);
-    expect(screen.getByRole("heading", { name: "Cómo funciona el Método Jìn" })).toBeTruthy();
-    expect(METODO.ideas.map((i) => i.titulo)).toEqual([
-      "Escuchas primero",
-      "La imagen te dice qué significa",
-      "Repites jugando",
-    ]);
-    for (const i of METODO.ideas) expect(screen.getByRole("heading", { name: i.titulo })).toBeTruthy();
+  it("el pie solo anuncia lo que falta abrir (el living ya está abierto)", () => {
+    const { container } = render(<Pie />);
+    const t = (container.textContent ?? "").replace(/\s+/g, " ");
+    expect(t).toContain("cuando abran el dormitorio y el baño");
+    expect(t).not.toContain("el living");
   });
 
   it("el pie enlaza a TikTok en otra pestaña", () => {
@@ -44,12 +38,7 @@ describe("secciones de la página", () => {
   });
 
   it("el texto de la página no dice \"entiendes\" ni \"aprende chino en TikTok\"", () => {
-    const { container } = render(
-      <>
-        <Metodo />
-        <Pie />
-      </>,
-    );
+    const { container } = render(<Pie />);
     const texto = (container.textContent ?? "").toLowerCase();
     expect(texto).not.toContain("entiendes");
     expect(texto).not.toContain("aprende chino en tiktok");
@@ -58,35 +47,9 @@ describe("secciones de la página", () => {
 });
 
 
-describe("Sobre nosotros", () => {
-  it("muestra título, correo mailto y enlace a TikTok, sin prometer aprender en TikTok", () => {
-    const { container } = render(<Sobre />);
-    expect(screen.getByRole("heading", { name: "Sobre nosotros" })).toBeTruthy();
-    const mail = screen.getByRole("link", { name: "niu@chinoconlavaca.com" });
-    expect(mail.getAttribute("href")).toBe("mailto:niu@chinoconlavaca.com");
-    expect(screen.getByRole("link", { name: "Síguenos en TikTok" }).getAttribute("href")).toBe(TIKTOK.url);
-    expect(screen.getByRole("link", { name: "Míranos en YouTube" }).getAttribute("href")).toBe(YOUTUBE.url);
-    expect(screen.getByRole("link", { name: "Jugar ahora" }).getAttribute("href")).toBe("/");
-    expect(container.textContent?.toLowerCase()).not.toContain("aprende chino en tiktok");
-    // el método vive aquí ahora (el menú enlaza a /sobre#metodo)
-    expect(container.querySelector("#metodo")).toBeTruthy();
-    expect(container.textContent?.toLowerCase()).not.toContain("chino desde cero");
-  });
-});
-
 describe("TikTok", () => {
   it("el enlace va a la cuenta oficial @chinoconlavaca", async () => {
     const { TIKTOK } = await import("@/components/pagina/contenido");
     expect(TIKTOK.url).toBe("https://www.tiktok.com/@chinoconlavaca");
-  });
-});
-
-describe("portada corta", () => {
-  it("la portada es solo el juego y el pie: sin elige tu juego, método, material ni síguenos", async () => {
-    const { readFileSync } = await import("node:fs");
-    const page = readFileSync("app/page.tsx", "utf-8");
-    expect(page).not.toMatch(/Minijuegos|Metodo|Material|Siguenos/);
-    expect(page).toMatch(/<Portada[ />]/);
-    expect(page).toMatch(/<Pie \/>/);
   });
 });

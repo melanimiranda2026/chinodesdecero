@@ -1,0 +1,83 @@
+/* Globo de diálogo de 小牛 (papel, borde chocolate, cola hacia ella abajo a la izquierda). */
+.globo {
+  position: relative;
+  max-width: 100%;
+  padding: 10px 14px 11px;
+  border: 2px solid var(--tinta);
+  border-radius: 18px;
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 10px 22px -10px rgba(68, 18, 10, 0.35);
+  font-family: var(--f-texto), system-ui, sans-serif;
+}
+.globo.conAudio { padding-right: 56px; }
+
+/* La cola: un cuadrado girado con solo dos bordes, montado sobre el borde del globo. */
+.globo::after {
+  content: "";
+  position: absolute;
+  left: 30px;
+  bottom: -11px;
+  width: 18px;
+  height: 18px;
+  background: var(--papel);
+  border-right: 2px solid var(--tinta);
+  border-bottom: 2px solid var(--tinta);
+  border-bottom-right-radius: 4px;
+  transform: rotate(35deg) skewX(-10deg);
+}
+
+.zh {
+  margin: 0;
+  font-family: var(--f-hanzi), var(--f-texto), sans-serif;
+  font-weight: 400;
+  font-size: 25px;
+  line-height: 1.15;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+.py {
+  margin: 3px 0 0;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--tinta);
+}
+.es {
+  margin: 1px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: rgba(68, 18, 10, 0.78);
+}
+
+/* Botón para escuchar: 44 px de objetivo táctil, círculo crema clara de 32 px por dentro. */
+.oir {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.oir::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--m-crema-clara);
+  box-shadow: inset 0 -2px 0 var(--m-crema);
+  transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.oir svg { position: relative; }
+.oir:hover::before { background: var(--m-crema); }
+.oir:active svg { transform: scale(0.92); }
+.oir:focus-visible { outline: 3px solid var(--foco); outline-offset: 0; }

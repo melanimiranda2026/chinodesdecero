@@ -64,7 +64,7 @@
   font-size: 15px;
 }
 .idea:nth-child(2) .numero { background: var(--m-estanque); }
-.idea:nth-child(3) .numero { background: var(--m-cacao); }
+.idea:nth-child(3) .numero { background: var(--tinta); }
 .idea .texto { margin: 0.25em 0 0; font-size: 16px; }
 .idea { align-items: flex-start; }
 @media (min-width: 720px) { .adornoIdea { width: 84px !important; height: 84px !important; } }
@@ -102,12 +102,12 @@
   text-align: center;
   text-decoration: none;
   background: var(--boton);
-  color: #fff;
-  border: 3px solid var(--tinta);
-  box-shadow: 0 4px 0 var(--tinta);
+  color: var(--papel);
+  border: 3px solid var(--boton-osc);
+  box-shadow: 0 4px 0 var(--boton-osc);
   cursor: pointer;
 }
-.boton:active { translate: 0 3px; box-shadow: 0 1px 0 var(--tinta); }
+.boton:active { translate: 0 3px; box-shadow: 0 1px 0 var(--boton-osc); }
 .boton:focus-visible { outline: 3px dashed var(--foco); outline-offset: 3px; }
 
 .videos { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }

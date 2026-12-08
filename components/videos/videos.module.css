@@ -79,7 +79,7 @@
   border-radius: 20px;
   border: 3px solid var(--tinta);
   background: var(--color, var(--boton));
-  color: #fff;
+  color: var(--papel);
   font-family: var(--f-hanzi), sans-serif;
   font-size: 40px;
   line-height: 1;
@@ -137,7 +137,7 @@
   box-shadow: 0 4px 0 var(--tinta);
   cursor: pointer;
 }
-.botonChico { background: var(--boton); color: #fff; }
+.botonChico { background: var(--boton); color: var(--papel); }
 .enlaceTikTok { background: var(--papel); color: var(--tinta); }
 .botonChico:active,
 .enlaceTikTok:active { translate: 0 3px; box-shadow: 0 1px 0 var(--tinta); }
@@ -184,7 +184,7 @@
 }
 button.video:active { transform: scale(0.97); }
 .video:focus-visible { outline: 3px dashed var(--foco); outline-offset: 2px; }
-.video[aria-current="true"] { background: var(--boton); color: #fff; box-shadow: 0 4px 0 var(--tinta); }
+.video[aria-current="true"] { background: var(--boton); color: var(--papel); box-shadow: 0 4px 0 var(--tinta); }
 .hz { font-family: var(--f-hanzi), sans-serif; font-size: 30px; line-height: 1.1; white-space: nowrap; }
 .videoTitulo { font-size: 13px; line-height: 1.25; }
 .pronto { cursor: default; border-style: dashed; border-color: rgba(68, 18, 10, 0.45); background: transparent; }

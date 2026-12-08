@@ -185,7 +185,7 @@
   cursor: pointer;
   box-shadow: 0 3px 0 var(--tinta);
 }
-.cerrar:focus-visible { outline: 3px dashed var(--m-lavanda-osc); outline-offset: 3px; }
+.cerrar:focus-visible { outline: 3px dashed var(--foco); outline-offset: 3px; }
 .cerrar:active { translate: 0 2px; box-shadow: 0 1px 0 var(--tinta); }
 
 .reloj {

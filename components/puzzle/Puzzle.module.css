@@ -106,7 +106,7 @@
   box-shadow: var(--sombra-tecla);
   transition: translate 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
 }
-.botonJugar { background: var(--boton); color: #fff; }
+.botonJugar { background: var(--boton); color: var(--papel); }
 .botonSuave { background: #fff; color: var(--tinta); }
 .botonJugar:active,
 .botonSuave:active { translate: 0 3px; box-shadow: 0 1px 0 var(--tinta); }

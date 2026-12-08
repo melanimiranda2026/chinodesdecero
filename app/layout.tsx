@@ -3,7 +3,7 @@ import { Nunito, Silkscreen } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Menu } from "@/components/pagina/Menu";
-import { MarcaDuena } from "@/components/casa/MarcaDuena";
+import { AlAbrir } from "@/components/casa/AlAbrir";
 import { Filtros } from "@/components/casa/arte/placeholders/Filtros";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="es" className={`${hanzi.variable} ${texto.variable} ${pixel.variable}`}>
       <body>
-        <MarcaDuena />
+        <AlAbrir />
         <Filtros />
         <Menu />
         {children}

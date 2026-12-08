@@ -8,13 +8,13 @@ describe("redirecciones", () => {
     expect(r).toContainEqual({ source: "/puzzle", destination: "/logica", permanent: true });
     expect(r).toContainEqual({
       source: "/",
-      has: [{ type: "query", key: "bienvenida" }],
+      has: [{ type: "query", key: "bienvenida", value: "(?<bienvenida>.*)" }],
       destination: "/inmersion?bienvenida=:bienvenida",
       permanent: false,
     });
     expect(r).toContainEqual({
       source: "/",
-      has: [{ type: "query", key: "enlace" }],
+      has: [{ type: "query", key: "enlace", value: "(?<enlace>.*)" }],
       destination: "/inmersion?enlace=:enlace",
       permanent: false,
     });

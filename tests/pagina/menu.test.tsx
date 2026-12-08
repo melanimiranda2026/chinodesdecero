@@ -21,6 +21,15 @@ describe("menú", () => {
     expect(screen.getByRole("link", { name: /Lógica/ }).getAttribute("href")).toBe("/logica");
   });
 
+  it("la marca es el sello 牛 seguido de 'chino con la vaca' (sin el dibujo de la vaca)", () => {
+    render(<Menu />);
+    const nav = screen.getByRole("navigation", { name: "Principal" });
+    const marca = nav.querySelector('a[href="/"]') as HTMLAnchorElement;
+    expect(marca.textContent?.replace(/\s+/g, "")).toBe("牛chinoconlavaca");
+    expect(marca.querySelector("img, svg")).toBeNull();
+    expect(screen.getByRole("link", { name: "chino con la vaca" })).toBe(marca);
+  });
+
   it("los clics navegan normal (sin interceptar)", () => {
     render(<Menu />);
     expect(fireEvent.click(screen.getByRole("link", { name: /Lógica/ }))).toBe(true);

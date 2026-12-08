@@ -1,19 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Flecha } from "./Flecha";
 import { Globo } from "./Globo";
 import { TEXTOS } from "./textos";
 import styles from "./landing.module.css";
 
 const formato = new Intl.NumberFormat("es-CL");
 const T = TEXTOS.portada;
-
-function Flecha() {
-  return (
-    <svg className={styles.flecha} viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-      <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 /**
  * Primera pantalla de la landing (disposición A, cuaderno de caligrafía): titular en dos niveles sobre la
@@ -67,7 +60,7 @@ export function PrimeraPantalla({ total }: { total: number }) {
       <div className={styles.accion}>
         <Link href="/inmersion" className={styles.boton}>
           {T.boton}
-          <Flecha />
+          <Flecha className={styles.flecha} />
         </Link>
         {total > 0 && (
           <p className={styles.gente}>

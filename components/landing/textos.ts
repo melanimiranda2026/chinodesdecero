@@ -42,4 +42,66 @@ export const TEXTOS = {
       es: "Tranquilo: yo te ayudo a repasar.",
     },
   ] satisfies Frase[],
+  /** "Lo que vas a hacer": ejercicios reales de la casa y del puzzle (palabras de sus datos). */
+  haras: {
+    titulo: "Lo que vas a hacer",
+    bajada: "Así se ve un rato en la casa de la vaca.",
+    tetera: { accion: "Toca un objeto y escúchalo", zh: "茶壶", py: "chá hú", es: "tetera" },
+    frase: {
+      accion: "Arma frases con piezas",
+      piezas: [
+        { zh: "我", py: "wǒ", es: "yo" },
+        { zh: "吃", py: "chī", es: "comer" },
+        { zh: "苹果", py: "píngguǒ", es: "manzana" },
+      ],
+      es: "Como manzana.",
+    },
+    suma: {
+      accion: "Descubre por qué se dice así",
+      piezas: [
+        { zh: "冰", es: "hielo" },
+        { zh: "箱", es: "caja" },
+      ],
+      zh: "冰箱",
+      py: "bīngxiāng",
+      es: "refrigerador",
+    },
+    gratis: { accion: "Reconoce palabras que ya sabes", zh: "咖啡", py: "kāfēi", es: "café", nota: "Suena a café: ya la sabes." },
+  },
+  inmersion: {
+    titulo: "Inmersión",
+    hanzi: "浸",
+    texto: "Entras a una casa donde todo está en chino. Tocas las cosas, las escuchas y repites jugando, sin traducir en tu cabeza.",
+    ahora: "Hoy está abierta la cocina. Pronto, el resto de la casa.",
+    boton: "Pruébalo",
+  },
+  logica: {
+    titulo: "Lógica",
+    hanzi: "理",
+    texto: "El chino tiene lógica: muchas palabras, frases y expresiones se arman con piezas. Cuando ves las piezas, entiendes por qué se dice así.",
+    piezas: [
+      { zh: "西", es: "oeste" },
+      { zh: "红", es: "rojo" },
+      { zh: "柿", es: "kaki" },
+    ],
+    py: "xīhóngshì",
+    literal: "kaki rojo del oeste",
+    es: "tomate",
+    boton: "Pruébalo",
+  },
+  sobreNiuNiu: {
+    titulo: "Sobre Niu Niu",
+    texto: "Niu Niu hace chino con la vaca. Creemos que el chino es fácil si lo aprendes con estrategia: lo más útil primero y repasos a tiempo.",
+    contador: "aprendiendo con nosotros",
+  },
+  videos: {
+    titulo: "Empieza por los videos",
+    texto: "En cada video corto conoces una o dos palabras. Después entras a la casa y las vives.",
+    todos: "Ver todos los videos",
+  },
+  final: {
+    titulo: "La casa está abierta",
+    texto: "Entra, toca algo y escucha cómo suena en chino.",
+    boton: "Entrar a la casa",
+  },
 };

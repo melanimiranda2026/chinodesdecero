@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Adorno } from "./Adorno";
 import { MENU, PORTADA } from "./contenido";
 import styles from "./menu.module.css";
 
@@ -24,7 +23,10 @@ export function Menu() {
   return (
     <nav className={styles.menu} aria-label={MENU.etiqueta}>
       <Link href="/" className={styles.marca} onClick={() => setAbierto(false)}>
-        <Adorno dibujo="vaca" tam={32} />
+        {/* sello de la marca: 牛 papel sobre bermellón (decorativo: el nombre ya lo dice) */}
+        <span className={styles.sello} lang="zh-Hans" aria-hidden="true">
+          牛
+        </span>
         <span className={styles.marcaTexto}>{PORTADA.marca}</span>
       </Link>
       <button

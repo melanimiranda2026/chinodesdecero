@@ -15,7 +15,25 @@
   color: var(--tinta);
 }
 .marca { display: flex; align-items: center; gap: 6px; min-height: 44px; color: inherit; text-decoration: none; flex: none; }
+.marca { gap: 9px; padding-left: 4px; }
+.marca:focus-visible { outline: 3px dashed var(--foco); outline-offset: 1px; border-radius: 10px; }
 .marcaTexto { font-size: 15px; }
+/* Sello 牛: cuadrado bermellón, hanzi papel, un poco girado (como un sello estampado a mano). */
+.sello {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--berm);
+  color: var(--papel);
+  font-family: var(--f-hanzi), sans-serif;
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1;
+  transform: rotate(-4deg);
+  box-shadow: inset 0 0 0 2px rgba(255, 246, 234, 0.35);
+}
 .hamburguesa {
   display: none;
   min-width: 44px;

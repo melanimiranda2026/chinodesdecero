@@ -33,13 +33,15 @@
   font-weight: 400;
   font-size: 25px;
   line-height: 1.15;
+  word-break: keep-all;
+  overflow-wrap: normal;
 }
 .py {
   margin: 3px 0 0;
   font-size: 13px;
   font-weight: 900;
   line-height: 1.3;
-  color: var(--m-estanque);
+  color: var(--tinta);
 }
 .es {
   margin: 1px 0 0;

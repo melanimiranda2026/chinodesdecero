@@ -6,7 +6,7 @@ import styles from "./landing.module.css";
 
 const T = TEXTOS.inmersion;
 
-/** Inmersión 浸: bloque grande en jade con texto papel, la cocina de la casa y "Pruébalo" a /inmersion. */
+/** Inmersión 浸: bloque grande en jade con texto papel, el living de la casa y "Pruébalo" a /inmersion. */
 export function Inmersion() {
   return (
     <section className={`${styles.bloque} ${styles.inmersion}`} aria-labelledby="inmersion-titulo">
@@ -25,7 +25,7 @@ export function Inmersion() {
         </Link>
       </div>
       <div className={styles.ventana}>
-        <Image src="/arte/cocina/cuarto_cocina.svg" alt="La cocina de la casa" width={1000} height={1000} unoptimized />
+        <Image src="/arte/living/cuarto_living.svg" alt="El living de la casa" width={1000} height={1000} unoptimized />
       </div>
     </section>
   );

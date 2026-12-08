@@ -17,7 +17,7 @@ export function Pie() {
         </h2>
         <p className={styles.texto}>
           Deja tu correo y sigue donde quedaste, en cualquier dispositivo. Si marcas la casilla, te avisamos cuando abran el
-          dormitorio, el living y el baño.
+          dormitorio y el baño.
         </p>
         <Correo origen="pie" />
       </div>

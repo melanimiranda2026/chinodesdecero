@@ -313,6 +313,8 @@
 }
 .muestraObjeto { grid-template-columns: auto auto; column-gap: 14px; }
 .objeto { width: 76px; height: auto; }
+.sofa { position: relative; display: block; width: 92px; aspect-ratio: 217 / 188; overflow: hidden; }
+.sofaImg { position: absolute; width: 460.8%; max-width: none; height: auto; left: -235.9%; top: -168.6%; }
 .taza { display: grid; }
 .taza > * { grid-area: 1 / 1; }
 

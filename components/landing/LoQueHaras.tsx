@@ -34,10 +34,12 @@ export function LoQueHaras() {
       <ul className={styles.fila}>
         <li className={styles.ejercicio}>
           <div className={`${styles.muestra} ${styles.muestraObjeto}`}>
-            <Image src="/arte/cocina/chahu_tetera.svg" alt="" width={96} height={96} unoptimized className={styles.objeto} />
-            <Palabra {...T.tetera} />
+            <span className={styles.sofa}>
+              <Image src="/arte/living/pieza_sofa.svg" alt="" width={1000} height={1000} unoptimized className={styles.sofaImg} />
+            </span>
+            <Palabra {...T.objeto} />
           </div>
-          <p className={styles.accionEj}>{T.tetera.accion}</p>
+          <p className={styles.accionEj}>{T.objeto.accion}</p>
         </li>
 
         <li className={styles.ejercicio}>

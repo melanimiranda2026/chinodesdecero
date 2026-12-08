@@ -10,6 +10,13 @@ import { TIKTOK, YOUTUBE } from "@/components/pagina/contenido";
 describe("secciones de la página", () => {
   beforeEach(() => registrar.mockClear());
 
+  it("el pie solo anuncia lo que falta abrir (el living ya está abierto)", () => {
+    const { container } = render(<Pie />);
+    const t = (container.textContent ?? "").replace(/\s+/g, " ");
+    expect(t).toContain("cuando abran el dormitorio y el baño");
+    expect(t).not.toContain("el living");
+  });
+
   it("el pie enlaza a TikTok en otra pestaña", () => {
     render(<Pie />);
     const t = screen.getByRole("link", { name: "TikTok" });

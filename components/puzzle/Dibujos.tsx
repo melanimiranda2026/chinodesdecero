@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
 /**
- * Dibujos del puzzle, a crayón como la cocina: contorno café #4A2A1C y el filtro `crayon` del layout.
+ * Dibujos del puzzle, a crayón como la cocina: contorno café #44120A y el filtro `crayon` del layout.
  * Todos en un viewBox de 100×100. Son íconos de la escena, no imágenes de redes.
  */
-const TINTA = "#4A2A1C";
+const TINTA = "#44120A";
 const trazo = { stroke: TINTA, strokeWidth: 5, strokeLinejoin: "round", strokeLinecap: "round" } as const;
 
 function Lienzo({ children, titulo, className }: { children: ReactNode; titulo?: string; className?: string }) {
@@ -304,7 +304,7 @@ export function PiezaIcono({ className }: { className?: string }) {
       <path
         d="M4 7 H9 a2.5 2.5 0 1 1 5 0 H19 V11 a2.5 2.5 0 1 1 0 5 V20 H14 a2.5 2.5 0 1 0 -5 0 H4 Z"
         fill="currentColor"
-        stroke="#4A2A1C"
+        stroke="#44120A"
         strokeWidth="1.6"
         strokeLinejoin="round"
       />

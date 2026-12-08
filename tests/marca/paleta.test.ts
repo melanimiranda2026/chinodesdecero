@@ -28,6 +28,26 @@ describe("paleta de marca", () => {
     expect(hallazgos).toEqual([]);
   });
 
+  test("ningún .ts/.tsx de interfaz usa cafés viejos, lavanda de fondo ni #4a2a1c", () => {
+    const prohibidos = ["#4e2414", "#5d321b", "#d6cbec", "#4a2a1c"];
+    // Arte de los cuartos (dibujos en código; "el arte de los cuartos no se toca"), no interfaz
+    const excluidos = new Set([
+      "components/casa/paleta.ts",
+      "components/casa/arte/placeholders/trazos.tsx",
+      "components/casa/living/Foto.tsx",
+      "components/casa/living/Tele.tsx",
+    ]);
+    const fuentes = [...archivos("app", ".ts"), ...archivos("app", ".tsx"), ...archivos("components", ".ts"), ...archivos("components", ".tsx")]
+      .map((r) => r.split("\\").join("/"))
+      .filter((r) => !excluidos.has(r));
+    expect(fuentes.length).toBeGreaterThan(0);
+    const hallazgos = fuentes.flatMap((ruta) => {
+      const texto = readFileSync(ruta, "utf8").toLowerCase();
+      return prohibidos.filter((p) => texto.includes(p)).map((p) => `${ruta}: ${p}`);
+    });
+    expect(hallazgos).toEqual([]);
+  });
+
   test("papel sobre bermellón pasa WCAG AA", () => {
     const a = luminancia("#fff6ea");
     const b = luminancia("#c2412d");

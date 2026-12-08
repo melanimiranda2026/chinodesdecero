@@ -46,7 +46,7 @@ export const TEXTOS = {
   haras: {
     titulo: "Lo que vas a hacer",
     bajada: "Así se ve un rato en la casa de la vaca.",
-    tetera: { accion: "Toca un objeto y escúchalo", zh: "茶壶", py: "chá hú", es: "tetera" },
+    objeto: { accion: "Toca un objeto y escúchalo", zh: "沙发", py: "shāfā", es: "sofá" },
     frase: {
       accion: "Arma frases con piezas",
       piezas: [
@@ -72,7 +72,7 @@ export const TEXTOS = {
     titulo: "Inmersión",
     hanzi: "浸",
     texto: "Entras a una casa donde todo está en chino. Tocas las cosas, las escuchas y repites jugando, sin traducir en tu cabeza.",
-    ahora: "Hoy está abierta la cocina. Pronto, el resto de la casa.",
+    ahora: "Hoy empiezas en el living; la cocina se abre jugando. Pronto, el resto de la casa.",
     boton: "Pruébalo",
   },
   logica: {
@@ -96,7 +96,7 @@ export const TEXTOS = {
   },
   videos: {
     titulo: "Empieza por los videos",
-    texto: "En cada video corto conoces una o dos palabras. Después entras a la casa y las vives.",
+    texto: "En cada video corto conoces pocas palabras. Después entras a la casa y las vives.",
     todos: "Ver todos los videos",
   },
   final: {

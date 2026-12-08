@@ -38,7 +38,10 @@ describe("Lo que vas a hacer", () => {
   it("usa palabras que existen en la casa y el puzzle", () => {
     const { container } = render(<LoQueHaras />);
     const t = container.textContent ?? "";
-    expect(t).toContain("茶壶");
+    expect(t).toContain("沙发");
+    expect(t).toContain("shāfā");
+    expect(t).toContain("sofá");
+    expect(t).not.toContain("茶壶");
     expect(t).toContain("苹果");
     expect(t).toContain("冰箱");
   });
@@ -51,6 +54,25 @@ describe("Inmersión", () => {
     expect(h.textContent).toContain("Inmersión");
     expect(h.textContent).toContain("浸");
     expect(screen.getByRole("link", { name: /Pruébalo/ }).getAttribute("href")).toBe("/inmersion");
+  });
+});
+
+describe("Inmersión: honestidad y arte", () => {
+  it("dice que hoy se empieza en el living y no que la cocina está abierta", () => {
+    const { container } = render(<Inmersion />);
+    const t = container.textContent ?? "";
+    expect(t).toContain("Hoy empiezas en el living; la cocina se abre jugando. Pronto, el resto de la casa.");
+    expect(t).not.toContain("Hoy está abierta la cocina");
+    const img = container.querySelector("img");
+    expect(img?.getAttribute("src") ?? "").toContain("living");
+    expect(img?.getAttribute("alt") ?? "").toMatch(/living/i);
+  });
+});
+
+describe("Videos: texto", () => {
+  it("no promete una o dos palabras", () => {
+    expect(TEXTOS.videos.texto).toContain("pocas palabras");
+    expect(TEXTOS.videos.texto).not.toContain("una o dos");
   });
 });
 

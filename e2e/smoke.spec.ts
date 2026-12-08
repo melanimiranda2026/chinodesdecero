@@ -241,12 +241,16 @@ test("全屏 llena la pantalla, bloquea el scroll y vuelve", async ({ page }) =>
 });
 
 test("metadatos, ícono y zonas táctiles de la landing", async ({ page }) => {
-  await page.goto("/inmersion");
+  await page.goto("/");
   await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "es_CL");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Chino con la vaca");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /reconoces/);
   await expect(page.locator('link[rel="icon"][type="image/png"]')).toHaveCount(1);
   await expect(page.getByRole("link", { name: "Bajar" })).toHaveCount(0);
+  // /inmersion tiene su propia metadata
+  await page.goto("/inmersion");
+  await expect(page).toHaveTitle("Inmersión · Chino con la vaca");
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "es_CL");
   // zonas táctiles de la landing ≥ 44 px
   const ventana = page.locator("[data-ventana]");
   for (const nombre of ["静音", "全屏", "开始"]) {
@@ -381,8 +385,10 @@ test("landing: titular, enlace y contador a la vista en la primera pantalla, sin
 
 test("redirecciones: /?bienvenida=1, /sobre y /puzzle", async ({ page }) => {
   await prepararRed(page);
-  await page.goto("/?bienvenida=1");
-  await expect(page).toHaveURL(/\/inmersion\?bienvenida=1$/);
+  // la casa borra ?bienvenida= de la barra al mostrarla: se mira la redirección misma, no la URL final
+  const r = await page.request.get("/?bienvenida=1", { maxRedirects: 0 });
+  expect(r.status()).toBe(307);
+  expect(r.headers()["location"]).toMatch(/\/inmersion\?bienvenida=1$/);
   await page.goto("/sobre");
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/puzzle");

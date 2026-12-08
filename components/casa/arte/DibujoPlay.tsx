@@ -5,7 +5,7 @@ import { useId } from "react";
  * del café de las manchas de la vaca (public/vaca/vaca_cuerpo.webp).
  */
 const C = {
-  tinta: "var(--tinta, #4a2a1c)",
+  tinta: "var(--tinta, #44120a)",
   papel: "var(--papel, #fff6e6)",
   mancha: "#cc8d64",
 } as const;

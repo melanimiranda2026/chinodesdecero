@@ -68,18 +68,6 @@ function cajaG(u0: number, u1: number, v0: number, v1: number, z0: number, z1: n
   );
 }
 
-/** Caja con un patrón en sus tres caras visibles, que siguen la perspectiva. */
-function cajaPatron(u0: number, u1: number, v0: number, v1: number, z0: number, z1: number, patron: string, g = 2, escala = 1): string {
-  return [
-    rectPlano("v", v1, u0, u1, z0, z1, patron, escala),
-    rectPlano("u", u1, v0, v1, z0, z1, patron, escala),
-    cara([[u1, v0, z0], [u1, v1, z0], [u1, v1, z1], [u1, v0, z1]], sombraG(0.14), 0),
-    rectPlano("z", z1, u0, u1, v0, v1, patron, escala),
-    cara([[u0, v0, z1], [u1, v0, z1], [u1, v1, z1], [u0, v1, z1]], luzG(0.25), 0),
-    caja(u0, u1, v0, v1, z0, z1, { a: "none", i: "none", d: "none" }, g),
-  ].join("");
-}
-
 function cuarto() {
   const defs: string[] = [...defsGranja()];
   const out: string[] = [];
@@ -444,38 +432,69 @@ function cuarto() {
       out.push(`<circle cx="${f(x)}" cy="${f(y)}" r="2.2" fill="${G.jade}"/>`);
     }
     out.push(`<circle cx="${f(r.x)}" cy="${f(r.y)}" r="2.4" fill="${G.chocolate}"/>`);
-    // sombra del fardo y fardo de paja con dos amarras de cuerda bermellón
+    // fardo de paja: silueta blanda (esquinas redondeadas), cuerpo naranja clara con briznas a lo largo,
+    // la punta (u1) con la paja cortada, pelos que se salen por los cantos y dos amarras bermellón
     const [u0, u1, v0, v1, z1] = [0.04, 1.62, 8.78, 9.9, 1.0];
     out.push(rectZ(0, u0, u1 + 0.25, v0, v1 + 0.12, sombraG(0.14), 0));
-    // briznas de paja: un azar fijo (siempre el mismo dibujo)
+    // un azar fijo (siempre el mismo dibujo)
     const azar = (i: number) => { const t = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return t - Math.floor(t); };
+    type Q2 = { x: number; y: number };
+    /** Polígono con las esquinas redondeadas (radio r en píxeles). */
+    const blando = (pts: Q2[], r: number) => {
+      const n = pts.length;
+      const hacia = (a: Q2, b: Q2) => { const d = Math.hypot(b.x - a.x, b.y - a.y), k = Math.min(r, d / 2.2) / d; return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; };
+      let d = "";
+      for (let i = 0; i < n; i++) {
+        const p = pts[i], a = hacia(p, pts[(i + n - 1) % n]), b = hacia(p, pts[(i + 1) % n]);
+        d += `${i ? "L" : "M"}${f(a.x)} ${f(a.y)} Q${f(p.x)} ${f(p.y)} ${f(b.x)} ${f(b.y)} `;
+      }
+      return d + "Z";
+    };
+    const silueta = ([[u0, v0, z1], [u1, v0, z1], [u1, v0, 0], [u1, v1, 0], [u0, v1, 0], [u0, v1, z1]] as P3[]).map(xy);
+    const punta = ([[u1, v0, z1], [u1, v0, 0], [u1, v1, 0], [u1, v1, z1]] as P3[]).map(xy);
+    const lomo = blando(silueta, 11);
+    // briznas largas a lo largo del fardo (eje u) en la cara de arriba y la de adelante
+    const largas: string[] = [];
+    const du = { x: xy([1, 0, 0]).x - xy([0, 0, 0]).x, y: xy([1, 0, 0]).y - xy([0, 0, 0]).y };
+    for (let i = 0; i < 34; i++) {
+      const a = azar(i + 500), b = azar(i + 600), arriba = i % 2 === 0;
+      const q: P3 = arriba ? [u0 + 0.05 + a * (u1 - u0 - 0.5), v0 + 0.1 + b * (v1 - v0 - 0.2), z1] : [u0 + 0.05 + a * (u1 - u0 - 0.5), v1, 0.1 + b * (z1 - 0.2)];
+      const p = xy(q), largo = 0.22 + azar(i + 700) * 0.22, cur = (azar(i + 800) - 0.5) * 3;
+      const e = { x: p.x + du.x * largo, y: p.y + du.y * largo };
+      largas.push(`<path d="M${f(p.x)} ${f(p.y)} Q${f((p.x + e.x) / 2)} ${f((p.y + e.y) / 2 + cur)} ${f(e.x)} ${f(e.y)}" stroke="${i % 3 ? G.naranja : G.cremaClara}" stroke-width="${i % 3 ? 1.4 : 1.6}" stroke-linecap="round" fill="none"/>`);
+    }
+    // canto de arriba con la cara de adelante: un pliegue suave, no una arista de caja
+    const k = xy([u1, v1, z1]), kIzq = xy([u0, v1, z1]), kAb = xy([u1, v1, 0]);
+    largas.push(`<path d="M${f(kIzq.x + 6)} ${f(kIzq.y + 2)} L${f(k.x - 7)} ${f(k.y - 2)}" stroke="${G.naranja}" stroke-width="2" stroke-linecap="round" opacity="0.8"/>`);
+    out.push(conGrano(
+      `<path d="${lomo}" fill="${G.naranjaClara}"/>`,
+      ...largas,
+      // la punta, con la paja cortada (patrón de briznas) y un poco de sombra
+      `<path d="${blando(punta, 9)}" fill="url(#granja-paja)"/>`,
+      `<path d="${blando(punta, 9)}" fill="${sombraG(0.1)}"/>`,
+      `<path d="M${f(k.x)} ${f(k.y + 6)} L${f(kAb.x)} ${f(kAb.y - 6)}" stroke="${G.naranja}" stroke-width="2" stroke-linecap="round" opacity="0.8"/>`,
+      `<path d="${lomo}" fill="none" ${trazo(2)}/>`,
+    ));
+    // pelos de paja que se salen: por la punta, por el canto de arriba y por la esquina de adelante
     const pelos = (pts: P3[], dir: [number, number], n0: number) =>
       pts.map((q, i) => {
-        const p = xy(q), k = azar(n0 + i), largo = 4 + k * 6, ang = (azar(n0 + i + 50) - 0.5) * 1.1;
+        const p = xy(q), kk = azar(n0 + i), largo = 6 + kk * 8, ang = (azar(n0 + i + 50) - 0.5) * 1.2;
         const dx = (dir[0] * Math.cos(ang) - dir[1] * Math.sin(ang)) * largo, dy = (dir[0] * Math.sin(ang) + dir[1] * Math.cos(ang)) * largo;
-        return `<path d="M${f(p.x)} ${f(p.y)} l${f(dx)} ${f(dy)}" stroke="${i % 3 ? G.naranja : G.naranjaClara}" stroke-width="${i % 3 ? 1.5 : 2}" stroke-linecap="round"/>`;
+        const col = i % 3 === 1 ? G.naranjaClara : G.naranja;
+        return `<path d="M${f(p.x)} ${f(p.y)} q${f(dx * 0.5)} ${f(dy * 0.5 - 1.5)} ${f(dx)} ${f(dy)}" stroke="${col}" stroke-width="${i % 3 === 1 ? 2.2 : 1.6}" stroke-linecap="round" fill="none"/>`;
       }).join("");
     const paso = (a: number, b: number, n: number) => Array.from({ length: n }, (_, i) => a + ((b - a) * (i + 0.5)) / n);
-    // textura de las caras: briznas cortas sueltas encima del patrón
-    const sueltas: string[] = [];
-    for (let i = 0; i < 46; i++) {
-      const cara3 = i % 3, a = azar(i + 200), b = azar(i + 300);
-      const q: P3 = cara3 === 0 ? [u0 + 0.08 + a * (u1 - u0 - 0.16), v1, 0.08 + b * (z1 - 0.16)]
-        : cara3 === 1 ? [u1, v0 + 0.08 + a * (v1 - v0 - 0.16), 0.08 + b * (z1 - 0.16)]
-        : [u0 + 0.08 + a * (u1 - u0 - 0.16), v0 + 0.08 + b * (v1 - v0 - 0.16), z1];
-      const p = xy(q), dx = cara3 === 2 ? 6 : cara3 === 0 ? 6 : -6, dy = cara3 === 2 ? 3 * (azar(i + 400) > 0.5 ? 1 : -1) : 3;
-      sueltas.push(`<path d="M${f(p.x)} ${f(p.y)} l${f(dx * (0.6 + a * 0.6))} ${f(dy * (0.6 + b * 0.6))}" stroke="${i % 2 ? G.naranja : G.cremaClara}" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/>`);
-    }
-    out.push(conGrano(cajaPatron(u0, u1, v0, v1, 0, z1, "url(#granja-paja)", 2, 0.6), ...sueltas));
-    // pelos de paja en los cantos de arriba y en la esquina de adelante
-    out.push(pelos(paso(u0, u1, 16).map((u) => [u, v1, z1] as P3), [0.15, -1], 0));
-    out.push(pelos(paso(v0, v1, 11).map((v) => [u1, v, z1] as P3), [0.6, -0.8], 20));
-    out.push(pelos(paso(0.05, z1, 8).map((z) => [u1, v1, z] as P3), [1, 0.1], 40));
-    out.push(pelos(paso(u0 + 0.6, u1, 6).map((u) => [u, v0, z1] as P3), [0.2, -1], 60));
-    // dos amarras de cuerda bermellón
-    for (const u of [0.5, 1.18]) {
-      for (const [a, b] of [[[u, v0, z1], [u, v1, z1]], [[u, v1, z1], [u, v1, 0.02]]] as [P3, P3][])
-        out.push(linea(a, b, GRANJA.tinta, 4), linea(a, b, G.bermellon, 2.2));
+    out.push(pelos(paso(v0 + 0.08, v1 - 0.08, 9).map((v) => [u1 - 0.02, v, z1 - 0.03] as P3), [0.55, -0.85], 0));
+    out.push(pelos(paso(0.12, z1 - 0.12, 7).map((z) => [u1 - 0.02, v0 + 0.04, z] as P3), [0.95, -0.3], 20));
+    out.push(pelos(paso(0.12, z1 - 0.12, 7).map((z) => [u1 - 0.02, v1 - 0.02, z] as P3), [0.9, 0.45], 30));
+    out.push(pelos(paso(u0 + 0.25, u1 - 0.2, 10).map((u) => [u, v0 + 0.06, z1] as P3), [0.15, -1], 40));
+    out.push(pelos(paso(u0 + 0.25, u1 - 0.2, 7).map((u) => [u, v1 - 0.02, 0.03] as P3), [-0.3, 1], 60));
+    // dos amarras de cuerda bermellón que abrazan el fardo (doblan suave por el canto)
+    for (const u of [0.5, 1.1]) {
+      const a = xy([u, v0 + 0.05, z1]), c = xy([u, v1, z1]), b = xy([u, v1, 0.03]);
+      const k1 = { x: c.x + (a.x - c.x) * 0.15, y: c.y + (a.y - c.y) * 0.15 }, k2 = { x: c.x + (b.x - c.x) * 0.15, y: c.y + (b.y - c.y) * 0.15 };
+      const d = `M${f(a.x)} ${f(a.y)} L${f(k1.x)} ${f(k1.y)} Q${f(c.x)} ${f(c.y)} ${f(k2.x)} ${f(k2.y)} L${f(b.x)} ${f(b.y)}`;
+      out.push(`<path d="${d}" fill="none" stroke="${GRANJA.tinta}" stroke-width="4.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${G.bermellon}" stroke-width="2.6" stroke-linecap="round"/>`);
     }
     // saco de arroz parado junto al fardo
     const s = proyectar(2.15, 9.55, 0);
@@ -486,7 +505,8 @@ function cuarto() {
     out.push(`<path d="M${f(x - 9)} ${f(y - 44)} Q${f(x - 12)} ${f(y - 54)} ${f(x - 4)} ${f(y - 52)} Q${f(x)} ${f(y - 57)} ${f(x + 4)} ${f(y - 52)} Q${f(x + 12)} ${f(y - 54)} ${f(x + 9)} ${f(y - 44)} Z" fill="${G.cremaClara}" ${trazo(1.4)}/>`);
     out.push(`<path d="M${f(x - 10)} ${f(y - 44)} Q${f(x)} ${f(y - 41)} ${f(x + 10)} ${f(y - 44)}" fill="none" stroke="${GRANJA.tinta}" stroke-width="4.4" stroke-linecap="round"/><path d="M${f(x - 10)} ${f(y - 44)} Q${f(x)} ${f(y - 41)} ${f(x + 10)} ${f(y - 44)}" fill="none" stroke="${G.bermellon}" stroke-width="2.4" stroke-linecap="round"/>`);
     out.push(`<path d="M${f(x - 16)} ${f(y - 12)} Q${f(x)} ${f(y - 9)} ${f(x + 16)} ${f(y - 12)} M${f(x - 18)} ${f(y - 30)} Q${f(x)} ${f(y - 27)} ${f(x + 18)} ${f(y - 30)}" fill="none" stroke="${G.naranja}" stroke-width="1.1" opacity="0.6"/>`);
-    out.push(`<text x="${f(x)}" y="${f(y - 20)}" font-family="'Noto Serif SC','Songti SC','SimSun',serif" font-size="20" font-weight="700" fill="${G.bermellon}" text-anchor="middle" dominant-baseline="central">米</text>`);
+    // 米 dibujado con trazos (no depende de la fuente del celular): horizontal, vertical, dos puntos arriba y dos diagonales abajo
+    out.push(`<g aria-label="米" fill="none" stroke="${G.bermellon}" stroke-width="2.6" stroke-linecap="round"><path d="M${f(x - 8.5)} ${f(y - 21)} L${f(x + 8.5)} ${f(y - 21)} M${f(x)} ${f(y - 30)} L${f(x)} ${f(y - 10)} M${f(x - 6.5)} ${f(y - 28)} L${f(x - 4)} ${f(y - 24.5)} M${f(x + 6.5)} ${f(y - 28)} L${f(x + 4)} ${f(y - 24.5)} M${f(x - 1)} ${f(y - 20)} L${f(x - 8)} ${f(y - 13)} M${f(x + 1)} ${f(y - 20)} L${f(x + 8)} ${f(y - 13)}"/></g>`);
     // granos que se escaparon
     for (const [dx, dy] of [[26, -1], [31, 3], [22, 5]] as const) out.push(`<ellipse cx="${f(x + dx)}" cy="${f(y + dy)}" rx="2" ry="1.2" fill="${G.papel}" ${trazo(0.8)}/>`);
   }

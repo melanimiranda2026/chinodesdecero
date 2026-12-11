@@ -3,7 +3,7 @@
  * `scripts/escenarios-iso.ts`): paleta, primitivas SVG (caras, cajas, círculos) y las piezas comunes de un
  * cuarto (piso, paredes, cantos, planta). Todo en las coordenadas u, v, z de `components/casa/cocina/iso.ts`.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ISO, proyectar } from "../../components/casa/cocina/iso";
 import { MATICES as M, PALETA as P } from "../../components/casa/paleta";
@@ -166,13 +166,16 @@ export function planta(u: number, v: number): string[] {
 }
 
 /** Las mismas piezas del cuarto, cada parte en su archivo (no las usa el juego: son las capas de Krita). */
-export function escribirPartes(nombre: string, partes: [string, number][], out: string[], defs: string[]) {
-  mkdirSync(PARTES, { recursive: true });
+export function escribirPartes(nombre: string, partes: [string, number][], out: string[], defs: string[], carpeta = PARTES) {
+  mkdirSync(carpeta, { recursive: true });
+  // borra las partes de una versión anterior del cuarto: arte-krita.ts toma todos los `${nombre}__*.svg`
+  if (existsSync(carpeta))
+    for (const a of readdirSync(carpeta)) if (a.startsWith(`${nombre}__`) && a.endsWith(".svg")) unlinkSync(join(carpeta, a));
   partes.forEach(([parte, desde], i) => {
     const hasta = i + 1 < partes.length ? partes[i + 1][1] : out.length;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="2000" viewBox="0 0 1000 1000"><defs>${defs.join("")}</defs>${out.slice(desde, hasta).join("")}</svg>
 `;
-    writeFileSync(join(PARTES, `${nombre}__${String(i + 1).padStart(2, "0")}_${parte}.svg`), svg);
+    writeFileSync(join(carpeta, `${nombre}__${String(i + 1).padStart(2, "0")}_${parte}.svg`), svg);
   });
   console.log("✓", `${partes.length} partes de ${nombre} en arte-krita/fuentes/`);
 }

@@ -40,7 +40,8 @@ describe("granja-arte", () => {
     expect(svg).toContain("url(#granja-paja)");
     expect(svg).toContain("url(#granja-tabla)");
     expect(svg).toContain("#C2412D");
-    expect(svg).toContain("米");
+    // el 米 está dibujado con trazos bermellón dentro de su grupo, no escrito como texto
+    expect(svg).toMatch(/<g aria-label="米"[^>]*stroke="#C2412D"[^>]*><path d="M[^"]+"/i);
     expect(svg.match(/viewBox="([^"]+)"/)?.[1]).toBe("0 0 1000 1000");
     expect(statSync(RUTA_CUARTO).size).toBeLessThan(400 * 1024);
   });

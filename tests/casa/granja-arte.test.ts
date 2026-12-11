@@ -1,3 +1,5 @@
+import { readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COLORES_PALETA, defsGranja, entintar, GRANJA } from "../../scripts/iso/granja";
 
@@ -27,5 +29,25 @@ describe("granja-arte", () => {
     const s = entintar('<path stroke="#4E2414"/><g fill="#4e2414"/>');
     expect(s.toUpperCase()).not.toContain("4E2414");
     expect(s.split("#44120A").length - 1).toBe(2);
+  });
+
+  const RUTA_CUARTO = join(process.cwd(), "public", "arte", "cocina", "cuarto_cocina.svg");
+
+  it("el cuarto de la cocina es de granja", () => {
+    const svg = readFileSync(RUTA_CUARTO, "utf8");
+    expect(svg.toUpperCase()).not.toContain("4E2414");
+    expect(svg).toContain('filter="url(#grano)"');
+    expect(svg).toContain("url(#granja-paja)");
+    expect(svg).toContain("url(#granja-tabla)");
+    expect(svg).toContain("#C2412D");
+    expect(svg).toContain("米");
+    expect(svg.match(/viewBox="([^"]+)"/)?.[1]).toBe("0 0 1000 1000");
+    expect(statSync(RUTA_CUARTO).size).toBeLessThan(400 * 1024);
+  });
+
+  it("el cuarto usa solo la paleta", () => {
+    const svg = readFileSync(RUTA_CUARTO, "utf8");
+    const fuera = [...new Set((svg.match(/#[0-9A-Fa-f]{6}/g) ?? []).map((h) => h.toUpperCase()))].filter((h) => !COLORES_PALETA.includes(h));
+    expect(fuera).toEqual([]);
   });
 });

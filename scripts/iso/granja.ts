@@ -9,6 +9,12 @@ const CHOCOLATE = "#44120A", PAPEL = "#FFF6EA", CREMA = "#F7D7B3", CREMA_CLARA =
 const JADE = "#258574", MATCHA = "#B7B666", MATCHA_OSC = "#919146", MENTA = "#58AD92", LAVANDA = "#B7A6DA";
 const LAVANDA_OSC = "#7E62B8", NARANJA = "#E59D45", NARANJA_CLARA = "#F2C08A";
 
+/** Los mismos colores con nombre, para dibujar el cuarto sin salir de la paleta. */
+export const PALETA_GRANJA = {
+  chocolate: CHOCOLATE, papel: PAPEL, crema: CREMA, cremaClara: CREMA_CLARA, bermellon: BERMELLON, jade: JADE, matcha: MATCHA,
+  matchaOscuro: MATCHA_OSC, menta: MENTA, lavanda: LAVANDA, lavandaOscura: LAVANDA_OSC, naranja: NARANJA, naranjaClara: NARANJA_CLARA,
+} as const;
+
 export const COLORES_PALETA: readonly string[] = [
   CHOCOLATE, PAPEL, CREMA, CREMA_CLARA, BERMELLON, JADE, MATCHA, MATCHA_OSC, MENTA, LAVANDA, LAVANDA_OSC, NARANJA, NARANJA_CLARA,
 ];

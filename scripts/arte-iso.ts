@@ -380,7 +380,7 @@ function cuarto() {
       out.push(circulo(u, 0.85, 2.2, 0.2, "none", 1.2, `stroke="${G.lavandaOscura}"`));
     }
     // jarro de cucharas de palo, al final del mesón (lejos de la olla y la tetera)
-    const p = proyectar(4.75, 0.42, 2.2);
+    const p = proyectar(5.1, 0.42, 2.2);
     for (const [dx, h, col] of [[-3, 28, madera.a], [2, 32, madera.d], [5, 25, G.naranjaClara]] as const)
       out.push(`<path d="M${f(p.x + dx)} ${f(p.y - 8)} L${f(p.x + dx * 1.6)} ${f(p.y - h)}" stroke="${GRANJA.tinta}" stroke-width="4.4" stroke-linecap="round"/><path d="M${f(p.x + dx)} ${f(p.y - 8)} L${f(p.x + dx * 1.6)} ${f(p.y - h)}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>`);
     out.push(cilindro(p.x, p.y, 8, 15, G.cremaClara, G.papel, 1.6));

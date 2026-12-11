@@ -116,8 +116,16 @@
 
 /* ---- pie ---- */
 .pie { width: 100%; max-width: 560px; }
-.pie .tarjeta { text-align: center; }
-.adornos { display: flex; justify-content: center; gap: 10px; margin-bottom: 4px; }
+/* Caja del correo: tranquila, sin dibujos ni sombra dura; segunda acción después de "Entrar a la casa". */
+.pieCaja {
+  padding: 24px 22px 20px;
+  background: var(--m-crema-clara);
+  border: 1.5px solid rgba(68, 18, 10, 0.14);
+  border-radius: 20px;
+}
+.pieTitulo { margin: 0; font-weight: 900; font-size: 24px; line-height: 1.2; letter-spacing: -0.01em; }
+.pieTexto { margin: 8px 0 4px; font-size: 16px; line-height: 1.5; color: rgba(68, 18, 10, 0.86); text-wrap: pretty; }
+@media (min-width: 720px) { .pieCaja { padding: 28px 32px 24px; } }
 .firma {
   margin: 22px 0 0;
   text-align: center;

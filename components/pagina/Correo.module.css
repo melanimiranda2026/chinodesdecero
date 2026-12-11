@@ -3,17 +3,19 @@
 .etiqueta { font-weight: 900; font-size: 14px; }
 .form input[type="email"] {
   min-height: 48px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--tinta);
-  background: #fff; border: 3px solid var(--tinta); border-radius: 12px; width: 100%; box-sizing: border-box;
+  background: var(--papel); border: 2px solid rgba(68, 18, 10, 0.35); border-radius: 12px; width: 100%; box-sizing: border-box;
 }
-.form input[type="email"]:focus-visible, .boton:focus-visible { outline: 3px dashed var(--foco); outline-offset: 3px; }
+.form input[type="email"]:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; border-color: var(--tinta); }
+.boton:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
 .casilla { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; min-height: 44px; }
-.casilla input { width: 24px; height: 24px; flex: none; margin: 2px 0 0; accent-color: var(--m-matcha-osc); }
+.casilla input { width: 24px; height: 24px; flex: none; margin: 2px 0 0; accent-color: var(--m-estanque); }
 .boton {
-  min-height: 48px; font: inherit; font-weight: 900; font-size: 17px; color: var(--tinta); background: var(--m-matcha);
-  border: 3px solid var(--tinta); border-radius: 14px; cursor: pointer;
+  min-height: 48px; font: inherit; font-weight: 900; font-size: 17px; color: var(--papel); background: var(--tinta);
+  border: 0; border-radius: 14px; cursor: pointer;
 }
+@media (hover: hover) { .boton:hover { opacity: 0.9; } }
 .boton:disabled { opacity: 0.6; cursor: progress; }
-.error { margin: 0; color: #b3261e; font-weight: 700; font-size: 14px; }
+.error { margin: 0; color: var(--boton-osc); font-weight: 700; font-size: 14px; }
 .listo { margin: 0; font-weight: 900; color: var(--m-estanque); display: grid; gap: 4px; }
 .listo p { margin: 0; }
 .listo p + p { font-weight: 700; color: var(--tinta); }

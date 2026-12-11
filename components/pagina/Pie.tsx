@@ -1,21 +1,15 @@
 import { Correo } from "./Correo";
-import { Adorno } from "./Adorno";
 import { TIKTOK, YOUTUBE } from "./contenido";
 import styles from "./pagina.module.css";
 
 export function Pie() {
   return (
     <footer className={styles.pie} aria-labelledby="pie-titulo">
-      <div className={styles.tarjeta}>
-        <div className={styles.adornos} aria-hidden="true">
-          <Adorno dibujo="chahu" tam={64} />
-          <Adorno dibujo="bingxiang" tam={64} />
-          <Adorno dibujo="guo" tam={64} />
-        </div>
-        <h2 id="pie-titulo" className={styles.titulo}>
+      <div className={styles.pieCaja}>
+        <h2 id="pie-titulo" className={styles.pieTitulo}>
           Guarda tu avance
         </h2>
-        <p className={styles.texto}>
+        <p className={styles.pieTexto}>
           Deja tu correo y sigue donde quedaste, en cualquier dispositivo. Si marcas la casilla, te avisamos cuando abran el
           dormitorio y el baño.
         </p>

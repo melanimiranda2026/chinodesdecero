@@ -186,7 +186,7 @@
   font-size: 15px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
-  color: var(--berm);
+  color: var(--boton-osc);
 }
 
 /* ---------- tableta: la misma columna del celular, un poco más grande y centrada ---------- */
@@ -336,7 +336,8 @@
 .palabra { display: grid; justify-items: center; margin: 0; text-align: center; }
 .palabraZh { font-family: var(--f-hanzi), var(--f-texto), sans-serif; font-size: 32px; line-height: 1.1; }
 .palabraPy { font-size: 13px; font-weight: 900; color: rgba(68, 18, 10, 0.8); }
-.palabraEs { font-size: 14px; font-weight: 900; color: var(--berm); }
+/* texto bermellón chico: el tono oscuro (--boton-osc) para pasar AA sobre crema */
+.palabraEs { font-size: 14px; font-weight: 900; color: var(--boton-osc); }
 
 .fichas { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .ficha {
@@ -479,7 +480,7 @@
   line-height: 1;
   box-shadow: 0 10px 16px -10px rgba(68, 18, 10, 0.45);
 }
-.desarmeEs { font-size: 17px; font-weight: 900; color: var(--berm); }
+.desarmeEs { font-size: 17px; font-weight: 900; color: var(--boton-osc); }
 
 .desarmePie { display: grid; justify-items: center; gap: 2px; margin-top: 18px; text-align: center; }
 .desarmePy { font-size: 17px; font-weight: 900; color: rgba(68, 18, 10, 0.8); }
@@ -565,7 +566,7 @@
   min-height: 48px;
   padding: 0 6px;
   border-radius: 10px;
-  color: var(--berm);
+  color: var(--boton-osc);
   font-size: 16px;
   font-weight: 900;
   text-decoration: underline;

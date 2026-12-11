@@ -47,4 +47,23 @@ describe("menú", () => {
     fireEvent.click(screen.getByRole("link", { name: /Videos/ }));
     expect(boton.getAttribute("aria-expanded")).toBe("false");
   });
+  it("el menú abierto se cierra con Escape y devuelve el foco al botón", () => {
+    render(<Menu />);
+    const boton = screen.getByRole("button", { name: "Menú" });
+    fireEvent.click(boton);
+    expect(boton.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(boton.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(boton);
+  });
+
+  it("el menú abierto se cierra al tocar fuera, pero no al tocar dentro", () => {
+    render(<div><p>afuera</p><Menu /></div>);
+    const boton = screen.getByRole("button", { name: "Menú" });
+    fireEvent.click(boton);
+    fireEvent.pointerDown(screen.getByRole("list"));
+    expect(boton.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.pointerDown(screen.getByText("afuera"));
+    expect(boton.getAttribute("aria-expanded")).toBe("false");
+  });
 });

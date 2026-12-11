@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MENU, PORTADA } from "./contenido";
 import styles from "./menu.module.css";
@@ -20,8 +20,30 @@ function Icono({ clave }: { clave: string }) {
 /** Menú fijo arriba. En ≤ 640 px los enlaces se esconden tras el botón ☰. */
 export function Menu() {
   const [abierto, setAbierto] = useState(false);
+  const nav = useRef<HTMLElement>(null);
+  const boton = useRef<HTMLButtonElement>(null);
+
+  // Abierto: Escape cierra y devuelve el foco al ☰; tocar fuera del menú también cierra.
+  useEffect(() => {
+    if (!abierto) return;
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setAbierto(false);
+      boton.current?.focus();
+    };
+    const alTocar = (e: PointerEvent) => {
+      if (nav.current && !nav.current.contains(e.target as Node)) setAbierto(false);
+    };
+    document.addEventListener("keydown", alTeclear);
+    document.addEventListener("pointerdown", alTocar);
+    return () => {
+      document.removeEventListener("keydown", alTeclear);
+      document.removeEventListener("pointerdown", alTocar);
+    };
+  }, [abierto]);
+
   return (
-    <nav className={styles.menu} aria-label={MENU.etiqueta}>
+    <nav ref={nav} className={styles.menu} aria-label={MENU.etiqueta}>
       <Link href="/" className={styles.marca} onClick={() => setAbierto(false)}>
         {/* sello de la marca: 牛 papel sobre bermellón (decorativo: el nombre ya lo dice) */}
         <span className={styles.sello} lang="zh-Hans" aria-hidden="true">
@@ -30,6 +52,7 @@ export function Menu() {
         <span className={styles.marcaTexto}>{PORTADA.marca}</span>
       </Link>
       <button
+        ref={boton}
         type="button"
         className={styles.hamburguesa}
         aria-label="Menú"

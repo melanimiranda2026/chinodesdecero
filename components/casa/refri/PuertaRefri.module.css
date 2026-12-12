@@ -1,0 +1,152 @@
+/* ====== el refri por fuera, de cerca (contenedor e iris: .pp de PrimerPlano.module.css) ====== */
+/* la cocina detrás: pared de tablas crema y piso naranja */
+.fondo {
+  --cuero: #c2412d;
+  --jade: #258574;
+  background:
+    linear-gradient(to bottom, transparent 88%, #e59d45 88%),
+    repeating-linear-gradient(90deg, #fcebd6 0 38px, #f7d7b3 38px 40px);
+  touch-action: none;
+}
+
+.puerta {
+  position: absolute;
+  left: 50%;
+  top: 17%;
+  width: min(90%, 60cqh);
+  aspect-ratio: 4 / 5;
+  transform: translateX(-50%);
+  border: 4px solid var(--tinta);
+  border-radius: 22px;
+  background: linear-gradient(100deg, #fff6ea 0 60%, #fcebd6);
+  box-shadow: inset 0 0 0 7px #fcebd6, inset 0 0 0 9px rgba(68, 18, 10, 0.18), 0 10px 0 rgba(68, 18, 10, 0.22);
+  container-type: inline-size;
+}
+/* las dos rayas, jade y bermellón, como en el cuarto */
+.rayas {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 87%;
+  height: 2.6%;
+  border-top: 5px solid var(--jade);
+  border-bottom: 5px solid var(--cuero);
+}
+/* manija de cuero cosido */
+.manija {
+  position: absolute;
+  right: 4.5%;
+  top: 48%;
+  width: 6.5%;
+  height: 31%;
+  border: 3px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--cuero);
+  box-shadow: 3px 5px 0 rgba(68, 18, 10, 0.2);
+}
+.manija::before { content: ""; position: absolute; inset: 9% 22%; border: 2px dashed #fff6ea; border-radius: 999px; }
+
+/* cada cosa es un botón que se arrastra */
+.cosa {
+  position: absolute;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cosa:focus-visible, .linea:focus-visible { outline: 3px dashed var(--foco); outline-offset: 3px; border-radius: 8px; }
+.enMano { z-index: 5; cursor: grabbing; filter: drop-shadow(0 10px 6px rgba(68, 18, 10, 0.3)); }
+.dibujo { display: block; transform-origin: 50% 100%; }
+
+/* fotos y papeles: un imán redondo los sujeta */
+.polaroid, .hoja, .lista {
+  position: relative;
+  display: block;
+  border: 2.5px solid var(--tinta);
+  background: #fff6ea;
+  box-shadow: 2px 4px 0 rgba(68, 18, 10, 0.18);
+}
+.polaroid { padding: 5% 5% 15%; }
+.polaroid::after, .hoja::after, .lista::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: clamp(12px, 4.6cqw, 22px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 2.5px solid var(--tinta);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 246, 234, 0.8) 0 18%, transparent 20%), var(--cuero);
+}
+.hoja::after { background-color: var(--jade); }
+.lista::after { background-color: #e59d45; }
+.hoja { aspect-ratio: 1; background: #fff6ea; }
+
+.paisaje, .retrato { position: relative; display: block; overflow: hidden; border: 2px solid var(--tinta); }
+.paisaje { aspect-ratio: 3 / 2; background: linear-gradient(#b7a6da, #fcebd6 62%, #b7b666 62%); }
+.pariente { position: absolute; bottom: 6%; aspect-ratio: 1; transform: translateX(-50%); }
+.retrato { aspect-ratio: 1; background: #58ad92; }
+
+/* 你 好: fichas de imán */
+.letras { display: flex; gap: 6%; }
+.letras b {
+  flex: 1;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 2.5px solid var(--tinta);
+  border-radius: 18%;
+  background: var(--jade);
+  color: #fff6ea;
+  font: 400 clamp(20px, 10cqw, 46px) / 1 var(--f-hanzi), sans-serif;
+  box-shadow: 0 4px 0 var(--tinta);
+}
+.letras b + b { background: var(--cuero); }
+
+/* los de comida: con borde claro, como un imán recortado */
+.iman {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  filter: drop-shadow(1.5px 0 0 #fff6ea) drop-shadow(-1.5px 0 0 #fff6ea) drop-shadow(0 1.5px 0 #fff6ea) drop-shadow(0 -1.5px 0 #fff6ea) drop-shadow(1px 3px 0 rgba(68, 18, 10, 0.28));
+}
+
+/* la lista de compras: cuatro líneas, cada una un botón */
+.lista {
+  position: absolute;
+  left: 54%;
+  top: 33%;
+  width: 33%;
+  padding: 5% 1.5% 1.5%;
+}
+.linea {
+  display: flex;
+  align-items: center;
+  gap: 6%;
+  width: 100%;
+  min-height: 8.6cqw;
+  padding: 0 3%;
+  border: 0;
+  border-bottom: 2px solid rgba(37, 133, 116, 0.4);
+  background: none;
+  color: var(--tinta);
+  font: 400 clamp(15px, 5.6cqw, 26px) / 1 var(--f-hanzi), sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.linea:last-child { border-bottom: 0; }
+.mini { position: relative; flex: 0 0 28%; aspect-ratio: 1; }
+
+/* celular (vertical): la puerta más alta; las líneas de la lista, de 44 px */
+@container (aspect-ratio < 0.85) {
+  .puerta { aspect-ratio: 4 / 5.6; }
+}
+@media (pointer: coarse) {
+  .linea { min-height: 44px; }
+}

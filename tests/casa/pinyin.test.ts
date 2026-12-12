@@ -66,6 +66,7 @@ const ESPERADO: Record<string, string> = {
   "拿饺子": "ná jiǎo zi|235",
   "洗": "xǐ|3",
   "盛饭": "chéng fàn|24",
+  "看": "kàn|4",
 };
 
 describe("pinyin de verbos y frases", () => {

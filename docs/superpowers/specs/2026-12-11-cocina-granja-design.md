@@ -50,5 +50,7 @@ La dueña comparó cuatro distribuciones y eligió la D. Cambia lo que decían l
 - Mesa con sus pisos, silla, lámpara y ventana 窗户 en la pared izquierda; refri en la derecha, junto a la cocina; fardo, canasto de huevos y saco 米 en la esquina derecha.
 - Refri crema con manija de cuero cosido; silla con asiento de cuero; ventana con la madera y la cortina de la granja. Contorno chocolate en todos los objetos de la cocina.
 - Frasco de cucharas junto al lavaplatos, lejos de la tetera.
+- Encima del refri: planta que cuelga y lechera de campo (antes una caja que no se entendía). El teléfono 手机 pasó a la repisa de los frascos.
+- Refri por fuera (看): primer plano de la puerta con foto familiar, foto del gato, dibujo, lista de compras, 你好 e imanes que se arrastran. Solo palabras con audio ya grabado.
 - El fardo y el saco van en `cuarto_cocina_frente.svg`, que se dibuja encima del refri.
 - En celular la cámara parte centrada (`X_VERTICAL` = 500).

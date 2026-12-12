@@ -17,4 +17,7 @@ export const WO_ZUO_HAO_FAN_LE = S("我做好饭了", "wǒ zuò hǎo fàn le", "
 export const MI = S("米", "mǐ", "3");
 export const SHUI = S("水", "shuǐ", "3");
 export const SHUI_GUO = S("水果", "shuǐ guǒ", "33");
+/** En la puerta del refri (`refri/PuertaRefri`). */
+export const HUA = S("花", "huā", "1");
+export const ZHAO_PIAN = S("照片", "zhào piàn", "44");
 export const HU_LUO_BO = S("胡萝卜", "hú luó bo", "225");

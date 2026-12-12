@@ -233,8 +233,8 @@ function cuarto() {
   {
     // ---- pared derecha: dos repisas con frascos, loza y jarros ----
     out.push(conGrano(cajaG(1.9, 4.9, 0, 0.6, 3.9, 4.0, madera, 1.8), cajaG(1.9, 4.9, 0, 0.6, 4.95, 5.05, madera, 1.8)));
-    // frascos de conservas (repisa baja)
-    for (const [u, col, h] of [[2.3, G.naranja, 20], [2.8, G.matcha, 26], [3.3, G.bermellon, 18], [3.8, G.jade, 23], [4.3, G.naranjaClara, 21]] as const) {
+    // frascos de conservas (repisa baja; en la punta libre va el 手机)
+    for (const [u, col, h] of [[2.3, G.naranja, 20], [2.8, G.matcha, 26], [3.3, G.bermellon, 18], [3.8, G.jade, 23]] as const) {
       const p = proyectar(u, 0.3, 4.0);
       out.push(cilindro(p.x, p.y, 7.5, h, luzG(0.85), G.papel, 1.5));
       out.push(cilindro(p.x, p.y - 2, 6, h - 8, col, col, 1.2));
@@ -953,6 +953,30 @@ function olla() {
 }
 
 /** Refri: dibujado a escala del cuarto, con las coordenadas de MUEBLES.refri. La puerta gira sobre su borde del fondo. */
+/** Lo que va encima del refri, en las coordenadas del dibujo sin espejar (ver `refri`). */
+function sobreRefri(): string {
+  const { u0, alto } = MUEBLES.refri;
+  // planta en macetero de barro, con dos guías que cuelgan
+  const p = proyectar(0.95, u0 + 0.5, alto);
+  const hoja = (x: number, y: number, giro: number, col: string) =>
+    `<path d="M0 0 Q6 -6 0 -13 Q-6 -6 0 0 Z" fill="${col}" ${trazo(1.1)} transform="translate(${f(p.x + x)} ${f(p.y + y)}) rotate(${giro})"/>`;
+  const planta =
+    cilindro(p.x, p.y, 9, 11, G.naranja, G.chocolate, 1.6) +
+    `<path d="M${f(p.x + 6)} ${f(p.y - 11)} q11 2 11 17 M${f(p.x - 6)} ${f(p.y - 11)} q-9 1 -10 10" fill="none" stroke="${G.jade}" stroke-width="1.6" stroke-linecap="round"/>` +
+    [[-4, -11, -38, G.menta], [4, -11, 34, G.menta], [0, -10, 0, G.jade], [-8, -8, -80, G.jade], [8, -9, 78, G.jade], [16, -2, 120, G.menta], [17, 6, 165, G.jade], [-15, -2, -150, G.menta]]
+      .map(([x, y, r, c]) => hoja(x as number, y as number, r as number, c as string)).join("");
+  // lechera de campo: cuerpo ancho, hombro, cuello, tapa y dos asas
+  const q = proyectar(0.95, u0 + 1.35, alto), x = q.x, y = q.y;
+  const asa = (s: number) => `<path d="M${f(x + s * 7)} ${f(y - 29)} q${s * 10} 0 ${s * 6} 11" fill="none" stroke="${G.chocolate}" stroke-width="4.2" stroke-linecap="round"/><path d="M${f(x + s * 7)} ${f(y - 29)} q${s * 10} 0 ${s * 6} 11" fill="none" stroke="${G.jade}" stroke-width="2" stroke-linecap="round"/>`;
+  const lechera =
+    asa(-1) + asa(1) +
+    `<path d="M${f(x - 12)} ${f(y)} L${f(x - 12)} ${f(y - 18)} Q${f(x - 12)} ${f(y - 25)} ${f(x - 6.5)} ${f(y - 28)} L${f(x - 6.5)} ${f(y - 34)} L${f(x + 6.5)} ${f(y - 34)} L${f(x + 6.5)} ${f(y - 28)} Q${f(x + 12)} ${f(y - 25)} ${f(x + 12)} ${f(y - 18)} L${f(x + 12)} ${f(y)} A12 6 0 0 1 ${f(x - 12)} ${f(y)} Z" fill="${G.menta}" ${trazo(1.7)}/>` +
+    `<path d="M${f(x - 12)} ${f(y - 15)} A12 6 0 0 0 ${f(x + 12)} ${f(y - 15)} M${f(x - 12)} ${f(y - 4)} A12 6 0 0 0 ${f(x + 12)} ${f(y - 4)}" fill="none" stroke="${G.papel}" stroke-width="2"/>` +
+    `<ellipse cx="${f(x)}" cy="${f(y - 34)}" rx="8.6" ry="4" fill="${G.jade}" ${trazo(1.5)}/><ellipse cx="${f(x)}" cy="${f(y - 37)}" rx="3" ry="1.8" fill="${G.papel}" ${trazo(1.1)}/>` +
+    `<path d="M${f(x - 8)} ${f(y - 18)} L${f(x - 8)} ${f(y - 2)}" stroke="${G.papel}" stroke-width="2" stroke-linecap="round" opacity="0.7"/>`;
+  return planta + lechera;
+}
+
 function refri() {
   // contra la pared derecha: se dibuja como si estuviera en la izquierda (la puerta hacia u+) y se espeja.
   // Al espejarlo la cara `i` queda a la derecha: por eso es la más oscura.
@@ -965,8 +989,8 @@ function refri() {
     caja(r.u0, r.u1, r.v0, r.v1, 0.12, r.alto, col) +
     // hueco interior (se ve cuando la puerta se abre)
     rectU(r.u1 + 0.001, r.v0 + 0.12, r.v1 - 0.12, 0.3, r.alto - 0.15, G.crema, 1.6) +
-    // adornos encima: cesta
-    caja(r.u0 + 0.4, r.u1 - 0.5, r.v0 + 0.5, r.v0 + 1.4, r.alto, r.alto + 0.35, GRANJA.madera, 1.6);
+    // encima: una planta que cuelga y una lechera de campo (el gato se esconde al otro lado)
+    sobreRefri();
   const [vi0, vi1, zi0, zi1] = [r.v0 + 0.22, r.v1 - 0.22, 0.4, r.alto - 0.25];
   const uI = r.u1 + 0.002;
   const repisas = [1.45, 2.55, 3.65];
@@ -1016,12 +1040,24 @@ function refri() {
       const d = `M${f(a.x)} ${f(a.y)} Q${f((a.x + b.x) / 2 + 9)} ${f((a.y + b.y) / 2 + 3)} ${f(b.x)} ${f(b.y)}`;
       return `<path d="${d}" fill="none" stroke="${T}" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${G.bermellon}" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${G.papel}" stroke-width="1.1" stroke-dasharray="2.4 2.6"/><circle cx="${f(a.x)}" cy="${f(a.y)}" r="3" fill="${G.naranja}" ${trazo(1)}/><circle cx="${f(b.x)}" cy="${f(b.y)}" r="3" fill="${G.naranja}" ${trazo(1)}/>`;
     })() +
-    // nota con imán y un dibujito de la vaca
+    // en la puerta: foto, dibujo, lista e imanes (de cerca se ven en components/casa/refri/PuertaRefri.tsx)
     (() => {
-      const p = proyectar(uP1 + 0.003, (pv0 + pv1) / 2 - 0.2, 3.9);
-      return `<g transform="translate(${f(p.x)} ${f(p.y)}) skewY(-26.57)"><rect x="-13" y="-15" width="26" height="30" fill="#FFFBEA" ${trazo(1.2)} transform="rotate(-6)"/><circle cx="0" cy="-15" r="3.6" fill="${C.rojo}" ${trazo(1)}/><ellipse cx="0" cy="3" rx="8" ry="6.5" fill="#fff" ${trazo(1.1)}/><ellipse cx="-3" cy="2" rx="2.4" ry="2" fill="${T}"/><ellipse cx="0" cy="7" rx="4.2" ry="2.4" fill="#F4B6B0" ${trazo(0.8)}/></g>`;
-    })() +
-    "";
+      const en = (dv: number, z: number, s: string) => {
+        const p = proyectar(uP1 + 0.003, pv0 + dv, z);
+        return `<g transform="translate(${f(p.x)} ${f(p.y)}) skewY(-26.57)">${s}</g>`;
+      };
+      const iman = (x: number, y: number, col: string) => `<circle cx="${x}" cy="${y}" r="2.8" fill="${col}" ${trazo(0.9)}/>`;
+      return (
+        // foto
+        en(0.75, 4.0, `<rect x="-14" y="-13" width="28" height="26" fill="${G.papel}" ${trazo(1.2)}/><rect x="-11" y="-10" width="22" height="16" fill="${G.lavanda}"/><ellipse cx="0" cy="0" rx="6" ry="5" fill="${G.papel}" ${trazo(0.9)}/><ellipse cx="0" cy="3" rx="3.4" ry="2" fill="${G.naranjaClara}" ${trazo(0.7)}/>${iman(0, -13, G.bermellon)}`) +
+        // lista
+        en(1.6, 3.55, `<rect x="-10" y="-15" width="20" height="30" fill="${G.papel}" ${trazo(1.2)}/><path d="M-6 -8 H6 M-6 -2 H6 M-6 4 H6 M-6 10 H2" stroke="${G.jade}" stroke-width="1.6" stroke-linecap="round"/>${iman(0, -15, G.naranja)}`) +
+        // dibujo de una flor
+        en(0.75, 2.9, `<rect x="-11" y="-11" width="22" height="22" fill="${G.cremaClara}" ${trazo(1.2)}/><path d="M0 8 V0" stroke="${G.jade}" stroke-width="1.8" stroke-linecap="round"/><circle cx="0" cy="-2" r="4.6" fill="${G.bermellon}"/><circle cx="0" cy="-2" r="1.8" fill="${G.naranjaClara}"/>${iman(0, -11, G.jade)}`) +
+        // imanes sueltos
+        en(1.25, 2.35, iman(0, 0, G.naranja)) + en(0.45, 2.15, iman(0, 0, G.jade))
+      );
+    })();
 
   for (const [nombre, cuerpo2] of [["cuerpo", cuerpo], ["interior", cosas.join("")], ["puerta", puerta]] as const)
     archivo(`bingxiang_${nombre}`, vb, 1024, [], espejo(cuerpo2));

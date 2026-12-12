@@ -221,6 +221,11 @@ export async function animar(a: Accion, objId: ObjetoId, s: Escena): Promise<voi
       await espera(600);
       break;
     }
+    case "mirarPuerta":
+      s.ojos("felices");
+      await espera(500);
+      s.ojos("abiertos");
+      break;
     case "llamar": {
       // el teléfono va a la mano; vuelve después del 喂 (lo devuelve la casa)
       const mano = junto(vaca, ANCLAS.manoVaca);

@@ -13,7 +13,7 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 const capa: CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" };
 
 /** El adorno de cada uno, dibujado sobre la vaca (mismo cuadro de 100 x 100 que la imagen). */
-function AdornoSvg({ adorno }: { adorno: Adorno }) {
+export function AdornoSvg({ adorno }: { adorno: Adorno }) {
   const t = { stroke: "#4a2a1c", strokeWidth: 1.6, strokeLinejoin: "round" as const };
   return (
     <svg viewBox="0 0 100 100" style={capa} aria-hidden="true">

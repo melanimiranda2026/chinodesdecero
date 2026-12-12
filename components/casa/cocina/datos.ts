@@ -85,8 +85,8 @@ const LUGARES: Record<ObjetoId, { en: [number, number, number]; pie: [number, nu
   bingxiang: { en: [7.1, 0.95, 0], pie: [7.1, 2.7], w: 300, alzar: 0.327, fijo: true },
   // objetos nuevos: a mano, centros a más de ~70 unidades entre sí y cada `pie` en piso libre
   kafeibei: { en: [1.0, 0.35, MUEBLES.mesonIzq.alto], pie: [2.6, 2.4], w: 48 },
-  // el teléfono, sobre el refri (no hay otro hueco libre en los mesones sin pisar el alcance de la manzana)
-  shouji: { en: [6.55, 0.9, MUEBLES.refri.alto + 0.35], pie: [6.55, 2.7], w: 36 },
+  // el teléfono, parado en la punta de la repisa de los frascos
+  shouji: { en: [4.5, 0.3, 4.0], pie: [4.5, 2.7], w: 36 },
   deng: { en: [1.2, 6.4, 5.0], pie: [2.7, 6.4], w: 56, alzar: 0.4, fijo: true },
   chuanghu: { en: [0, 7.9, 3.6], pie: [2.7, 7.9], w: 150, alzar: 0.3, fijo: true },
   lajitong: { en: [9.4, 3.6, 0], pie: [8.4, 4.4], w: 64, fijo: true },

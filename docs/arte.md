@@ -131,9 +131,13 @@ Archivo: `public/arte/cocina/<objeto>_<capa>.svg` (o tu `.png` / `.webp` con el 
 | lajitong | `tapa` | La tapa (se levanta y baja al abrir) | siempre |
 | yizi (silla) | `silla` | La silla junto a la mesa | siempre |
 | zhuozi (mesa) | `zona` | Zona de toque invisible sobre la mesa (no se dibuja nada) | siempre |
-| shouji (teléfono) | `telefono` | El teléfono, encima del refri | siempre |
+| shouji (teléfono) | `telefono` | El teléfono, en la punta de la repisa de los frascos | siempre |
 | mao (gato) | `cola` | Solo la cola, asomando en su escondite (refri, mesa o ventana abierta) | escondido |
 | mao | `gato` | El gato entero, con brillos, cuando lo encuentras | encontrado (`visto`) |
+
+## El refri por fuera (primer plano, 看)
+
+La puerta de cerca se dibuja en código (`components/casa/refri/PuertaRefri.tsx`). Qué hay pegado, dónde parte y qué dice la vaca está en `cosas-puerta.ts`: los imanes de comida usan los dibujos `refri_<comida>` y la foto del gato, `mao_gato`. Todo, menos la lista, se puede arrastrar.
 
 ## El refri por dentro y la receta (primer plano)
 

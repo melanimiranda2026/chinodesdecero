@@ -16,6 +16,7 @@ import { efectoYLuegoVoz } from "./audio/turnos";
 import { useTiempos } from "./useTiempos";
 import { useParticulas, type Particula } from "./useParticulas";
 import { useRefri } from "./refri/useRefri";
+import { usePuerta } from "./refri/usePuerta";
 import type { Hocico, Ojos, Orejas } from "./Vaca";
 
 export type { ClaseObjeto, Punto } from "./cocina/animar";
@@ -63,6 +64,12 @@ export interface CasaApi {
   elegirRefri(a: Accion | null): void;
   /** La pestaña se ocultó: sale del refri sin aplicar nada, callada, y la casa queda libre. */
   cerrarRefri(): void;
+  /** El refri por fuera, de cerca (después de 看). La casa sigue `ocupado` mientras tanto. */
+  puerta: boolean;
+  /** Desde la puerta: 打开 (la acción de siempre) o `null` (✕ o pestaña oculta). */
+  salirPuerta(a: Accion | null): void;
+  /** Tocar algo de la puerta: un pop y lo que es. */
+  tocarPuerta(frase: Silaba[]): Promise<void>;
   /** Tocar una comida del refri: dice su nombre (y cada tercer toque, 很冷). */
   tocarComida(id: ComidaId | "cajon"): Promise<void>;
   /** Cuenta como escuchada una frase que sonó fuera de `hablar` (la receta). Nunca lanza. */
@@ -224,6 +231,7 @@ export function useCasa(onEvento?: AlEvento, ganchos: OpcionesCasa = {}): CasaAp
   }, []);
 
   const { refri, esperarRefri, elegirRefri, cerrarRefri, tocarComida } = useRefri({ hablar, hablando });
+  const { puerta, esperarPuerta, salirPuerta, tocarPuerta } = usePuerta({ hablar, hablando });
   /** Para encadenar la acción elegida dentro del refri (elegir se llama a sí misma). */
   const elegirRef = useRef<CasaApi["elegir"]>(async () => {});
 
@@ -449,6 +457,11 @@ export function useCasa(onEvento?: AlEvento, ganchos: OpcionesCasa = {}): CasaAp
           luegoRefri = await verRefri();
           return;
         }
+        if (a.anim === "mirarPuerta") {
+          luegoRefri = await esperarPuerta();
+          callarVaca(); // lo que estaba nombrando se corta al salir
+          return;
+        }
 
         // después de la acción, el objeto ofrece lo que tiene sentido ahora (comer → lavar → …)
         await espera(500);
@@ -472,7 +485,7 @@ export function useCasa(onEvento?: AlEvento, ganchos: OpcionesCasa = {}): CasaAp
     },
     [ocupadoRef, estadoRef, vacaRef, cerrarOpciones, setOcupado, setVaca, setCamara, llevarA, espera, luego,
       aplicarAccion, volverASuLugar, festejo, hablar, particula, miga, brillos, rafaga, clase, mostrarOpciones,
-      mostrarGato, verRefri],
+      mostrarGato, verRefri, esperarPuerta, callarVaca],
   );
   useEffect(() => {
     elegirRef.current = elegir;
@@ -510,6 +523,6 @@ export function useCasa(onEvento?: AlEvento, ganchos: OpcionesCasa = {}): CasaAp
     quiz, posiciones, clases, particulas,
     empezarQuiz, repetirQuiz, cerrarQuiz, saludar, restaurar,
     tocar, tocarVaca, soltarObjetoEnVaca, soltarVaca, elegir, empezarArrastre, verTodo, terminarPrimerPlano,
-    cancelarPrimerPlano, refri, elegirRefri, cerrarRefri, tocarComida, escuchar, callarVaca,
+    cancelarPrimerPlano, refri, elegirRefri, cerrarRefri, tocarComida, puerta, salirPuerta, tocarPuerta, escuchar, callarVaca,
   };
 }

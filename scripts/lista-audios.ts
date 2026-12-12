@@ -57,6 +57,7 @@ const REVISAR_COCINA: Record<string, string> = {
   hen2_leng3: "nueva (17 nov. 2026)",
   wei2: "nueva (17 nov. 2026)",
   wo3_zuo4_hao3_fan4_le5: "nueva (17 nov. 2026)",
+  hua1: "copiada de public/audio/palabras (proyecto de videos) para la puerta del refri (12 dic. 2026)",
   zhao4_pian4: "nueva (26 nov. 2026)",
   zhe4_shi4_wo3: "nueva (26 nov. 2026)",
   zhe4_shi4_zhao4_pian4: "nueva (26 nov. 2026)",

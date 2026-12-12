@@ -4,7 +4,7 @@ import { ACOPLADOS, ESTADO_INICIAL, type EstadoCocina, type ObjetoId } from "./d
 export type Anim =
   | "llenar" | "servirTe" | "beber" | "tomar" | "comer" | "lavar"
   | "abrir" | "cerrar" | "cortar" | "cocinar" | "servirArroz" | "sacar"
-  | "servirCafe" | "encender" | "apagar" | "abrirVentana" | "cerrarVentana" | "abrirTarro" | "sentarse" | "llamar";
+  | "servirCafe" | "encender" | "apagar" | "abrirVentana" | "cerrarVentana" | "abrirTarro" | "sentarse" | "llamar" | "mirarPuerta";
 
 export interface Accion {
   verbo: Silaba[];
@@ -28,6 +28,7 @@ const XI = S("洗", "xǐ", "3");
 const NA = S("拿", "ná", "2");
 const CHI = S("吃", "chī", "1");
 const HE = S("喝", "hē", "1");
+const KAN = S("看", "kàn", "4");
 
 /** Qué se come según la hora: 5–10 desayuno, 11–15 almuerzo, el resto cena. */
 export const comidaDeLaHora = (h: number) => (h >= 5 && h < 11 ? "早饭" : h >= 11 && h < 16 ? "午饭" : "晚饭");
@@ -92,7 +93,11 @@ export function acciones(id: ObjetoId, E: EstadoCocina, hora = 12): Accion[] {
       return [];
     case "bingxiang": {
       if (e === "cerrado")
-        return [A(S("打开", "dǎ kāi", "31"), "🚪", S("我打开冰箱", "wǒ dǎ kāi bīng xiāng", "33111"), "abrir", { sfx: "whoosh", cambia: { bingxiang: "abierto" } })];
+        return [
+          A(S("打开", "dǎ kāi", "31"), "🚪", S("我打开冰箱", "wǒ dǎ kāi bīng xiāng", "33111"), "abrir", { sfx: "whoosh", cambia: { bingxiang: "abierto" } }),
+          // 看: el refri por fuera, de cerca (imanes, fotos, la lista)
+          A(KAN, "👀", KAN, "mirarPuerta", { sfx: "pop" }),
+        ];
       const l: Accion[] = [];
       if (E.pingguo === "nada")
         l.push(A(S("拿苹果", "ná píng guǒ", "223"), "🍎", S("我拿苹果", "wǒ ná píng guǒ", "3223"), "sacar", { objeto: "pingguo", sfx: "whoosh", cambia: { pingguo: "sucio" } }));

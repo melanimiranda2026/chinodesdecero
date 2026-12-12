@@ -1,6 +1,6 @@
 # Audios de la casa y del puzzle
 
-231 de 231 existen. Generado con `npm run audios`; no se edita a mano.
+239 de 239 existen. Generado con `npm run audios`; no se edita a mano.
 
 | Archivo | Hanzi | Pinyin | ¿Existe? |
 |---|---|---|---|
@@ -60,6 +60,7 @@
 | public/audio/cocina/wo3_na2_zhe5_kuai4_zi5.mp3 | 我拿着筷子 | wǒ ná zhe kuài zi (? nativo: nueva) | sí |
 | public/audio/cocina/da3_kai1.mp3 | 打开 | dǎ kāi | sí |
 | public/audio/cocina/wo3_da3_kai1_bing1_xiang1.mp3 | 我打开冰箱 | wǒ dǎ kāi bīng xiāng | sí |
+| public/audio/cocina/kan4.mp3 | 看 | kàn (? nativo: nueva (20 nov. 2026)) | sí |
 | public/audio/cocina/dao4_ka1_fei1.mp3 | 倒咖啡 | dào kā fēi (? nativo: nueva (17 nov. 2026)) | sí |
 | public/audio/cocina/wo3_dao4_ka1_fei1.mp3 | 我倒咖啡 | wǒ dào kā fēi (? nativo: nueva (17 nov. 2026)) | sí |
 | public/audio/cocina/da3_dian4_hua4.mp3 | 打电话 | dǎ diàn huà (? nativo: nueva (17 nov. 2026)) | sí |
@@ -120,18 +121,25 @@
 | public/audio/cocina/wo3_zuo4_hao3_fan4_le5.mp3 | 我做好饭了 | wǒ zuò hǎo fàn le (? nativo: nueva (17 nov. 2026)) | sí |
 | public/audio/cocina/shui3.mp3 | 水 | shuǐ (? nativo: nueva (17 nov. 2026)) | sí |
 | public/audio/cocina/shui3_guo3.mp3 | 水果 | shuǐ guǒ (? nativo: nueva (17 nov. 2026)) | sí |
+| public/audio/cocina/zhe4_shi4_zhao4_pian4.mp3 | 这是照片 | zhè shì zhào piàn (? nativo: nueva (26 nov. 2026)) | sí |
+| public/audio/cocina/hua1.mp3 | 花 | huā (? nativo: copiada de public/audio/palabras (proyecto de videos) para la puerta del refri (12 dic. 2026)) | sí |
+| public/audio/cocina/ni2_hao3.mp3 | 你好 | ní hǎo | sí |
 | public/audio/cocina/dui4.mp3 | 对 | duì | sí |
 | public/audio/cocina/bu2_dui4.mp3 | 不对 | bú duì | sí |
 | public/audio/cocina/tai4_bang4_le5.mp3 | 太棒了 | tài bàng le | sí |
 | public/audio/cocina/hen2_hao3.mp3 | 很好 | hén hǎo | sí |
 | public/audio/cocina/hao3.mp3 | 好 | hǎo | sí |
-| public/audio/cocina/ni2_hao3.mp3 | 你好 | ní hǎo | sí |
 | public/audio/cocina/sha1_fa1.mp3 | 沙发 | shā fā (? nativo: nueva (20 nov. 2026)) | sí |
 | public/audio/cocina/zhe4_shi4_sha1_fa1.mp3 | 这是沙发 | zhè shì shā fā (? nativo: nueva (20 nov. 2026)) | sí |
 | public/audio/cocina/dian4_shi4.mp3 | 电视 | diàn shì (? nativo: nueva (20 nov. 2026)) | sí |
 | public/audio/cocina/zhe4_shi4_dian4_shi4.mp3 | 这是电视 | zhè shì diàn shì (? nativo: nueva (20 nov. 2026)) | sí |
-| public/audio/cocina/kan4.mp3 | 看 | kàn (? nativo: nueva (20 nov. 2026)) | sí |
+| public/audio/cocina/zhao4_pian4.mp3 | 照片 | zhào piàn (? nativo: nueva (26 nov. 2026)) | sí |
 | public/audio/cocina/wo3_kan4_dian4_shi4.mp3 | 我看电视 | wǒ kàn diàn shì (? nativo: nueva: 看 sale plano (276→302 Hz), retoma igual (20 nov. 2026)) | sí |
+| public/audio/cocina/zhe4_shi4_wo3_ba4_ba5.mp3 | 这是我爸爸 | zhè shì wǒ bà ba (? nativo: nueva: rápida (0,96 s), 爸爸 con 爸 bajando y 爸 neutro (26 nov. 2026)) | sí |
+| public/audio/cocina/zhe4_shi4_wo3_ge1_ge5.mp3 | 这是我哥哥 | zhè shì wǒ gē ge (? nativo: nueva: rápida (0,96 s), 哥 alto y plano (26 nov. 2026)) | sí |
+| public/audio/cocina/zhe4_shi4_wo3.mp3 | 这是我 | zhè shì wǒ (? nativo: nueva (26 nov. 2026)) | sí |
+| public/audio/cocina/zhe4_shi4_wo3_jie3_jie5.mp3 | 这是我姐姐 | zhè shì wǒ jiě jie (? nativo: nueva: 我 + 姐 son dos 3.er tono: 我 sube (wó jiě) (26 nov. 2026)) | sí |
+| public/audio/cocina/zhe4_shi4_wo3_ma1_ma5.mp3 | 这是我妈妈 | zhè shì wǒ mā ma (? nativo: nueva: rápida (0,96 s), 妈 tiene que quedar alto y plano (26 nov. 2026)) | sí |
 | public/audio/puzzle/wochi_pingguo.mp3 | 我吃苹果 | wǒ chī píng guǒ | sí |
 | public/audio/puzzle/wohe_kafei.mp3 | 我喝咖啡 | wǒ hē kā fēi | sí |
 | public/audio/puzzle/wo_jintian_pingguo.mp3 | 我今天在家吃苹果 | wǒ jīn tiān zài jiā chī píng guǒ | sí |

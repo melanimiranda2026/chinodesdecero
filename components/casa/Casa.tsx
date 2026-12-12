@@ -11,6 +11,7 @@ import { Globo } from "./Globo";
 import { Opciones } from "./Opciones";
 import { PrimerPlano } from "./primer-plano/PrimerPlano";
 import { Refri } from "./refri/Refri";
+import { PuertaRefri } from "./refri/PuertaRefri";
 import { Receta } from "./receta/Receta";
 import { esReceta } from "./gestos/medalla";
 import { cuartosAbiertos, Minimapa, type Cuarto } from "./Minimapa";
@@ -539,10 +540,11 @@ export function CasaVista({
   const capa: CapaTarjeta | null = !activo ? null : quiz?.fase === "fin" ? "metodo" : salida ? "salida" : pronto ? "pronto" : null;
 
   // Pestaña oculta con el refri abierto: se sale sin aplicar nada (y la casa no queda trabada).
-  const { refri, cerrarRefri } = casa;
+  const { refri, cerrarRefri, puerta, salirPuerta } = casa;
   useEffect(() => {
     if (!activo && refri) cerrarRefri();
-  }, [activo, refri, cerrarRefri]);
+    if (!activo && puerta) salirPuerta(null);
+  }, [activo, refri, cerrarRefri, puerta, salirPuerta]);
   // 做饭 se hace en la receta (no en el primer plano de girar); con la pestaña oculta se sale sin cocinar.
   const receta = casa.primerPlano && esReceta(casa.primerPlano.accion.anim) ? casa.primerPlano : null;
   const { cancelarPrimerPlano } = casa;
@@ -907,6 +909,16 @@ export function CasaVista({
             alTerminar={casa.terminarPrimerPlano}
             alCancelar={casa.cancelarPrimerPlano}
             alEscuchar={casa.escuchar}
+          />
+        )}
+        {/* el refri por fuera: la puerta con sus imanes y fotos */}
+        {casa.puerta && (
+          <PuertaRefri
+            estado={estado}
+            cara={cara}
+            globo={globo}
+            alTocar={(f) => casa.tocarPuerta(f).catch(registrarFallo)}
+            alSalir={casa.salirPuerta}
           />
         )}
         {/* el refri por dentro: también fuera de .mundo, a luz normal aunque la lámpara esté apagada */}

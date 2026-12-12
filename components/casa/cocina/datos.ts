@@ -72,25 +72,26 @@ export const VALORES: Record<ObjetoId, readonly string[]> = {
  */
 const LUGARES: Record<ObjetoId, { en: [number, number, number]; pie: [number, number]; w: number; alzar?: number; fijo?: boolean; zona?: boolean }> = {
   // la zona de la mesa va primero: se dibuja debajo de lo que hay sobre ella
-  zhuozi: { en: [7.7, 1.5, MUEBLES.mesa.alto], pie: [8.45, 2.9], w: 300, alzar: 0.05, fijo: true, zona: true },
+  zhuozi: { en: [1.5, 7.7, MUEBLES.mesa.alto], pie: [2.9, 8.45], w: 300, alzar: 0.05, fijo: true, zona: true },
   pingguo: { en: [0.9, 4.7, MUEBLES.mesonIzq.alto], pie: [2.6, 4.7], w: 48 },
-  guo: { en: [2.8, 0.85, MUEBLES.mesonDer.alto], pie: [2.8, 2.6], w: 84 },
-  chahu: { en: [4.6, 0.85, MUEBLES.mesonDer.alto], pie: [4.6, 2.6], w: 64 },
-  beizi: { en: [0.9, 1.9, MUEBLES.mesonIzq.alto], pie: [2.6, 1.9], w: 48 },
+  guo: { en: [2.75, 0.8, MUEBLES.mesonDer.alto], pie: [2.75, 2.6], w: 84 },
+  // adelante en el mesón: más atrás la taparía el refri
+  chahu: { en: [4.35, 1.35, MUEBLES.mesonDer.alto], pie: [4.35, 2.6], w: 64 },
+  beizi: { en: [1.25, 1.95, MUEBLES.mesonIzq.alto], pie: [2.6, 1.95], w: 48 },
   // en la mesa, a 1.5 de distancia: a 360 px de ancho, las zonas para tocar (44 px) no se pisan
-  wan: { en: [6.2, 0.85, MUEBLES.mesa.alto], pie: [6.2, 2.7], w: 58 },
-  panzi: { en: [7.7, 0.95, MUEBLES.mesa.alto], pie: [7.7, 2.7], w: 72 },
-  kuaizi: { en: [9.2, 0.85, MUEBLES.mesa.alto], pie: [9.2, 2.7], w: 60 },
-  bingxiang: { en: [0.95, 7.3, 0], pie: [2.7, 7.3], w: 300, alzar: 0.327, fijo: true },
+  wan: { en: [0.85, 6.2, MUEBLES.mesa.alto], pie: [2.7, 6.2], w: 58 },
+  panzi: { en: [0.95, 7.7, MUEBLES.mesa.alto], pie: [2.7, 7.7], w: 72 },
+  kuaizi: { en: [0.85, 9.2, MUEBLES.mesa.alto], pie: [2.7, 9.2], w: 60 },
+  bingxiang: { en: [7.1, 0.95, 0], pie: [7.1, 2.7], w: 300, alzar: 0.327, fijo: true },
   // objetos nuevos: a mano, centros a más de ~70 unidades entre sí y cada `pie` en piso libre
-  kafeibei: { en: [0.9, 0.45, MUEBLES.mesonIzq.alto], pie: [2.6, 2.4], w: 48 },
+  kafeibei: { en: [1.0, 0.35, MUEBLES.mesonIzq.alto], pie: [2.6, 2.4], w: 48 },
   // el teléfono, sobre el refri (no hay otro hueco libre en los mesones sin pisar el alcance de la manzana)
-  shouji: { en: [0.9, 6.75, MUEBLES.refri.alto + 0.35], pie: [2.7, 6.75], w: 36 },
-  deng: { en: [6.4, 1.2, 5.0], pie: [6.4, 2.7], w: 56, alzar: 0.4, fijo: true },
-  chuanghu: { en: [8.6, 0, 3.6], pie: [8.6, 2.7], w: 150, alzar: 0.3, fijo: true },
-  lajitong: { en: [9.5, 2.8, 0], pie: [8.5, 3.6], w: 64, fijo: true },
-  yizi: { en: [7.0, 3.0, 0], pie: [7.0, 4.0], w: 70, fijo: true },
-  mao: { en: [1.0, 8.2, MUEBLES.refri.alto], pie: [2.7, 8.2], w: 56, fijo: true },
+  shouji: { en: [6.55, 0.9, MUEBLES.refri.alto + 0.35], pie: [6.55, 2.7], w: 36 },
+  deng: { en: [1.2, 6.4, 5.0], pie: [2.7, 6.4], w: 56, alzar: 0.4, fijo: true },
+  chuanghu: { en: [0, 7.9, 3.6], pie: [2.7, 7.9], w: 150, alzar: 0.3, fijo: true },
+  lajitong: { en: [9.4, 3.6, 0], pie: [8.4, 4.4], w: 64, fijo: true },
+  yizi: { en: [3.4, 8.2, 0], pie: [3.9, 9.2], w: 70, fijo: true },
+  mao: { en: [8.1, 1.0, MUEBLES.refri.alto], pie: [8.1, 2.7], w: 56, fijo: true },
 };
 
 const NOMBRES: Record<ObjetoId, Silaba[]> = {
@@ -168,7 +169,7 @@ export const ANCLAS = {
   /** De donde cae el arroz al servir (relativo a guo). */
   bocaOlla: { dx: -18, dy: -6 },
   /** Por donde sale algo del refri (relativo a bingxiang). */
-  salidaRefri: { dx: 60, dy: 10 },
+  salidaRefri: { dx: -60, dy: 10 },
   /** La vaca sostiene algo para beber o tomar (relativo a sus patas). */
   manoVaca: { dx: 31, dy: -92 },
   /** La vaca acerca la comida a la boca (relativo a sus patas). */

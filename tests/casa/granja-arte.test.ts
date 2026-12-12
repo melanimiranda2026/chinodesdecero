@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COLORES_PALETA, defsGranja, entintar, GRANJA } from "../../scripts/iso/granja";
@@ -31,23 +31,34 @@ describe("granja-arte", () => {
     expect(s.split("#44120A").length - 1).toBe(2);
   });
 
+  const RUTA_FRENTE = join(process.cwd(), "public", "arte", "cocina", "cuarto_cocina_frente.svg");
   const RUTA_CUARTO = join(process.cwd(), "public", "arte", "cocina", "cuarto_cocina.svg");
 
   it("el cuarto de la cocina es de granja", () => {
     const svg = readFileSync(RUTA_CUARTO, "utf8");
     expect(svg.toUpperCase()).not.toContain("4E2414");
     expect(svg).toContain('filter="url(#grano)"');
-    expect(svg).toContain("url(#granja-paja)");
     expect(svg).toContain("url(#granja-tabla)");
     expect(svg).toContain("#C2412D");
-    // el 米 está dibujado con trazos bermellón dentro de su grupo, no escrito como texto
-    expect(svg).toMatch(/<g aria-label="米"[^>]*stroke="#C2412D"[^>]*><path d="M[^"]+"/i);
+    // el fardo y el saco van en la capa de adelante; el 米 está dibujado con trazos bermellón, no escrito como texto
+    const frente = readFileSync(RUTA_FRENTE, "utf8");
+    expect(frente).toContain("url(#granja-paja)");
+    expect(frente.match(/viewBox="([^"]+)"/)?.[1]).toBe("0 0 1000 1000");
+    expect(frente).toMatch(/<g aria-label="米"[^>]*stroke="#C2412D"[^>]*><path d="M[^"]+"/i);
     expect(svg.match(/viewBox="([^"]+)"/)?.[1]).toBe("0 0 1000 1000");
     expect(statSync(RUTA_CUARTO).size).toBeLessThan(400 * 1024);
   });
 
+  it("todos los SVG de la cocina están bien formados (uno roto no se ve en el juego)", () => {
+    const carpeta = join(process.cwd(), "public", "arte", "cocina");
+    for (const a of readdirSync(carpeta).filter((n) => n.endsWith(".svg"))) {
+      const doc = new DOMParser().parseFromString(readFileSync(join(carpeta, a), "utf8"), "image/svg+xml");
+      expect(doc.querySelector("parsererror"), a).toBeNull();
+    }
+  });
+
   it("el cuarto usa solo la paleta", () => {
-    const svg = readFileSync(RUTA_CUARTO, "utf8");
+    const svg = readFileSync(RUTA_CUARTO, "utf8") + readFileSync(RUTA_FRENTE, "utf8");
     const fuera = [...new Set((svg.match(/#[0-9A-Fa-f]{6}/g) ?? []).map((h) => h.toUpperCase()))].filter((h) => !COLORES_PALETA.includes(h));
     expect(fuera).toEqual([]);
   });

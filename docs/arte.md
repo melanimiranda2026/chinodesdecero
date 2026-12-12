@@ -50,6 +50,7 @@ Si guardas el trabajo de Krita (`.kra`), déjalo fuera de `public/` (por ejemplo
 - **Mismo encuadre**: todas las capas de un objeto comparten cuadro y se apilan. El objeto apoya en el mismo punto que el SVG (la sombrita bajo él marca el punto de apoyo).
 - **La puerta del refri** (`bingxiang_puerta`) gira sobre su bisagra, al **80,4 %** del ancho del cuadro (el borde de atrás de la puerta). Si la redibujas, deja la bisagra en ese mismo borde.
 - **La capa `mugre`** es la que se borra al frotar: solo las manchas, sobre fondo transparente.
+- **Lo de adelante** (`cuarto_cocina_frente`, mismo lienzo del cuarto): el fardo, el canasto y el saco 米. Va aparte porque se dibuja encima del refri.
 - **El cuarto** (`cuarto_cocina`) no lleva los objetos de la tabla de abajo: ellos van aparte y se colocan solos. Sí lleva los muebles y la decoración.
 - Dentro de la casa no hay texto en español: si un dibujo lleva letras, que sean hanzi.
 - Nada descargado de redes: los dibujos son tuyos o generados por nosotros.

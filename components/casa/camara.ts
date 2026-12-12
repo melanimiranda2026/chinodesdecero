@@ -17,8 +17,8 @@ export function enfocar(x: number, y: number, s: number, aspecto = 1): Camara {
   return { x: limitar(x, mx, 1000 - mx), y: limitar(y, my, 1000 - my), s: z };
 }
 
-/** Centro x del encuadre vertical: un poco a la izquierda del medio: el lavaplatos, la cocina y la vaca. */
-export const X_VERTICAL = 440;
+/** Centro x del encuadre vertical: el medio del cuarto: el 碗 en la mesa, el lavaplatos, la cocina y la puerta del refri. */
+export const X_VERTICAL = 500;
 
 /**
  * Lo que la casa quiere mirar: centro y zoom sin limitar (s ≥ 1). La vista lo limita con `encuadrar`

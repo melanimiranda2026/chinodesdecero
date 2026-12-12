@@ -5,7 +5,7 @@ import { OBJETOS, type EstadoCocina, type ObjetoId } from "./cocina/datos";
 import { gatoSeVe, lugarGato } from "./cocina/gato";
 import { aspectoDe, centroBase, encuadrar, encuadreInicial, enPantalla, objetoBajo, transformCSS } from "./camara";
 import { DibujoObjeto } from "./arte/DibujoObjeto";
-import { FondoCuarto } from "./arte/Capa";
+import { FondoCuarto, FrenteCocina } from "./arte/Capa";
 import { Vaca } from "./Vaca";
 import { Globo } from "./Globo";
 import { Opciones } from "./Opciones";
@@ -787,6 +787,8 @@ export function CasaVista({
               </button>
             );
           })}
+
+          <FrenteCocina />
 
           {/* lámpara apagada: el cuarto se oscurece; la vaca, las partículas y la UI quedan encima */}
           {oscura && <div className={styles.oscuro} aria-hidden="true" />}

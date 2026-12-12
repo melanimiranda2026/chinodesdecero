@@ -35,7 +35,8 @@ describe("camara", () => {
     const o = OBJETOS.pingguo;
     const vaca = { x: o.x, y: o.y + 90 };
     expect(objetoBajo(vaca, ESTADO_INICIAL)).toBe("pingguo");
-    expect(objetoBajo(vaca, { ...ESTADO_INICIAL, pingguo: "nada" })).toBeNull();
+    // sin manzana gana lo que siga más cerca (el 碗, en la punta de la mesa), nunca lo que ya no está
+    expect(objetoBajo(vaca, { ...ESTADO_INICIAL, pingguo: "nada" })).toBe("wan");
   });
   it("la vaca en el pie de un objeto de la mesa alcanza algún objeto, nunca la zona", () => {
     // los pies están desplazados de los objetos (el vecino puede ganar, como antes de la zona); lo que importa es que no gane la zona de la mesa

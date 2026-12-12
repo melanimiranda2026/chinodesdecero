@@ -30,12 +30,12 @@ const punto = (u: number, v: number, h: number) => {
 /** Centro del cuadro del gato en cada escondite (unidades del cuarto). En el basurero: donde cae al saltar afuera. */
 export const LUGAR_GATO: Record<Escondite, { x: number; y: number }> = {
   refri: { x: OBJETOS.mao.x, y: OBJETOS.mao.y },
-  // en el piso, bajo la punta derecha de la mesa: fuera de la vaca parada junto al 碗, el 盘子 o los 筷子
-  mesa: punto(9.8, 0.9, 0),
-  // delante del basurero, a los pies de la vaca parada en su `pie` (8.5, 3.6) y sin pisar su zona de toque
-  lajitong: punto(9.6, 4.6, 0),
+  // en el piso, bajo la punta de adelante de la mesa: fuera de la vaca parada junto al 碗, el 盘子 o los 筷子
+  mesa: punto(0.9, 9.8, 0),
+  // delante del basurero, a los pies de la vaca parada en su `pie` (8.4, 4.4) y sin pisar su zona de toque
+  lajitong: punto(9.5, 5.4, 0),
   // sentado en el alféizar (donde se posa el pájaro)
-  chuanghu: punto(8.3, 0.1, 3.6),
+  chuanghu: punto(0.1, 7.6, 3.6),
 };
 
 export const lugarGato = (mao: string) => LUGAR_GATO[(ORDEN as readonly string[]).includes(mao) ? (mao as Escondite) : "refri"];

@@ -26,7 +26,8 @@ const SALIDA = carpeta("cocina");
 const SALIDA_LIVING = carpeta("living");
 const SALIDA_CASA = carpeta("casa");
 const archivo = (nombre: string, vista: [number, number, number, number], px: number, defs: string[], cuerpo: string, salida = SALIDA) =>
-  archivoEn(nombre, vista, px, defs, cuerpo, salida);
+  // toda la cocina lleva el contorno chocolate de la marca
+  archivoEn(nombre, vista, px, defs, salida === SALIDA ? entintar(cuerpo) : cuerpo, salida);
 
 
 // =====================================================================================
@@ -60,8 +61,24 @@ function rectPlano(plano: "z" | "u" | "v", pos: number, s0: number, s1: number, 
   // `escala` achica el patrón sin cambiar el tamaño del rectángulo
   return enPlano(plano, pos, escala === 1 ? rect : `<g transform="scale(${escala})">${rect}</g>`);
 }
+/** Da vuelta el cuarto sobre su esquina del fondo: (u, v) pasa a (v, u). */
+const espejo = (s: string) => `<g transform="translate(${2 * ISO.ox} 0) scale(-1 1)">${s}</g>`;
+let espejado = false;
+/** Un mueble dibujado con las coordenadas de una pared, puesto en la otra (con la sombra del lado correcto). */
+function enEspejo(dibujar: () => string[]): string {
+  espejado = true;
+  const s = dibujar().join("");
+  espejado = false;
+  return espejo(s);
+}
 /** Caja de un color con volumen: la cara derecha (u1) más oscura y la de arriba más clara. */
 function cajaG(u0: number, u1: number, v0: number, v1: number, z0: number, z1: number, c: Colores, g = 2, sombra = 0.16): string {
+  // espejada, la sombra va en la otra cara: al darla vuelta queda otra vez a la derecha, como en todo el cuarto
+  if (espejado)
+    return (
+      caja(u0, u1, v0, v1, z0, z1, { a: c.a, i: c.d, d: c.i }, g) +
+      cara([[u0, v1, z0], [u1, v1, z0], [u1, v1, z1], [u0, v1, z1]], sombraG(sombra), 0)
+    );
   return (
     caja(u0, u1, v0, v1, z0, z1, c, g) +
     cara([[u1, v0, z0], [u1, v1, z0], [u1, v1, z1], [u1, v0, z1]], sombraG(sombra), 0)
@@ -119,7 +136,7 @@ function cuarto() {
     ));
     out.push(cara([[0, 0, 0], [0, L, 0], [0, L, H], [0, 0, H]], "none"), cara([[0, 0, 0], [L, 0, 0], [L, 0, H], [0, 0, H]], "none"));
     // zócalo de madera
-    out.push(rectU(0.001, 5.5, L, 0, 0.35, madera.d, 1.4), rectV(0.001, 9.8, L, 0, 0.35, madera.d, 1.4));
+    out.push(rectU(0.001, 5.5, L, 0, 0.35, madera.d, 1.4), rectV(0.001, MUEBLES.mesonDer.u1, L, 0, 0.35, madera.d, 1.4));
     // canto superior y extremos de las paredes
     const t = GROSOR;
     out.push(cara([[0, L, H], [0, 0, H], [L, 0, H], [L, -t, H], [-t, -t, H], [-t, L, H]], G.papel));
@@ -212,29 +229,6 @@ function cuarto() {
     }
   }
 
-  parte("repisa_canasto");
-  {
-    // repisa (pared izquierda, entre la ventana y el refri): canasto trenzado con huevos y un frasco de miel
-    out.push(conGrano(cajaG(0, 0.55, 4.4, 5.9, 3.9, 4.0, madera, 1.8)));
-    const p = proyectar(0.28, 5.25, 4.0);
-    // asa del canasto
-    out.push(`<path d="M${f(p.x - 15)} ${f(p.y - 17)} Q${f(p.x)} ${f(p.y - 44)} ${f(p.x + 15)} ${f(p.y - 17)}" fill="none" stroke="${GRANJA.tinta}" stroke-width="5.4" stroke-linecap="round"/>`);
-    out.push(`<path d="M${f(p.x - 15)} ${f(p.y - 17)} Q${f(p.x)} ${f(p.y - 44)} ${f(p.x + 15)} ${f(p.y - 17)}" fill="none" stroke="${G.naranja}" stroke-width="3" stroke-linecap="round"/>`);
-    // huevos asomados
-    for (const [dx, dy] of [[-7, -20], [4, -22], [-1, -18]] as const)
-      out.push(`<ellipse cx="${f(p.x + dx)}" cy="${f(p.y + dy)}" rx="5" ry="6.4" fill="${G.papel}" ${trazo(1.2)}/>`);
-    out.push(conGrano(
-      `<path d="M${f(p.x - 18)} ${f(p.y - 17)} L${f(p.x - 15)} ${f(p.y)} A15 7 0 0 0 ${f(p.x + 15)} ${f(p.y)} L${f(p.x + 18)} ${f(p.y - 17)} A18 7 0 0 1 ${f(p.x - 18)} ${f(p.y - 17)} Z" fill="url(#granja-trenza)" ${trazo(1.6)}/>`,
-      `<path d="M${f(p.x - 18)} ${f(p.y - 17)} A18 7 0 0 0 ${f(p.x + 18)} ${f(p.y - 17)}" fill="none" stroke="${G.naranja}" stroke-width="4"/>`,
-      `<path d="M${f(p.x - 18)} ${f(p.y - 17)} A18 7 0 0 0 ${f(p.x + 18)} ${f(p.y - 17)}" fill="none" ${trazo(1.4)}/>`,
-    ));
-    // frasco de miel
-    const q = proyectar(0.28, 4.7, 4.0);
-    out.push(cilindro(q.x, q.y, 7.5, 20, luzG(0.85), G.papel, 1.5));
-    out.push(cilindro(q.x, q.y - 2, 6, 13, G.naranja, G.naranja, 1.2));
-    out.push(cilindro(q.x, q.y - 20, 8.4, 4, G.bermellon, G.bermellon, 1.4));
-  }
-
   parte("repisas_der");
   {
     // ---- pared derecha: dos repisas con frascos, loza y jarros ----
@@ -267,8 +261,8 @@ function cuarto() {
 
   parte("ristra_de_ajos");
   {
-    // ristra de ajos colgada de la viga (pared derecha, a la izquierda de la ventana 窗户)
-    const p = proyectar(6.65, 0.08, 5.72);
+    // ristra de ajos colgada de la viga (pared derecha, entre el refri y la esquina de adelante)
+    const p = proyectar(9.15, 0.08, 5.72);
     out.push(`<path d="M${f(p.x)} ${f(p.y)} L${f(p.x)} ${f(p.y + 76)}" stroke="${G.naranja}" stroke-width="2.2"/>`);
     for (let i = 0; i < 7; i++) {
       // cabezas de ajo: redondas abajo, con la punta arriba y sus gajos marcados
@@ -284,9 +278,9 @@ function cuarto() {
   parte("sombras");
   // ---- sombras en el piso ----
   out.push(rectZ(0, 1.7, 2.05, 1.7, 5.5, sombraG(0.12), 0));
-  out.push(rectZ(0, 1.7, 5.2, 1.7, 2.0, sombraG(0.12), 0));
-  out.push(rectZ(0, 1.9, 2.25, 6.1, 8.5, sombraG(0.12), 0));
-  out.push(rectZ(0, 5.6, 9.8, 1.6, 1.95, sombraG(0.09), 0));
+  out.push(rectZ(0, 1.7, MUEBLES.mesonDer.u1, 1.7, 2.0, sombraG(0.12), 0));
+  out.push(rectZ(0, 5.9, 8.3, 1.9, 2.25, sombraG(0.12), 0));
+  out.push(rectZ(0, 1.6, 1.95, 5.6, 9.8, sombraG(0.09), 0));
 
   /** Puerta de mueble sobre la cara u = cte o v = cte: marco, panel hundido y tirador de bronce. */
   const puerta = (plano: "u" | "v", pos: number, a: number, b: number, z0: number, z1: number) => {
@@ -345,6 +339,14 @@ function cuarto() {
     // tabla de picar bajo la manzana
     out.push(conGrano(cajaG(0.35, 1.45, 4.1, 5.3, 2.2, 2.26, madera, 1.6)));
     out.push(circulo(0.6, 5.12, 2.26, 0.06, madera.d, 1));
+    {
+      // jarro de cucharas de palo, en el mesón del lavaplatos, junto a la pared (lejos de la tetera)
+      const p = proyectar(0.4, 1.5, 2.2);
+      for (const [dx, h, col] of [[-3, 28, madera.a], [2, 32, madera.d], [5, 25, G.naranjaClara]] as const)
+        out.push(`<path d="M${f(p.x + dx)} ${f(p.y - 8)} L${f(p.x + dx * 1.6)} ${f(p.y - h)}" stroke="${GRANJA.tinta}" stroke-width="4.4" stroke-linecap="round"/><path d="M${f(p.x + dx)} ${f(p.y - 8)} L${f(p.x + dx * 1.6)} ${f(p.y - h)}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>`);
+      out.push(cilindro(p.x, p.y, 8, 15, G.cremaClara, G.papel, 1.6));
+      out.push(`<path d="M${f(p.x - 8)} ${f(p.y - 9)} Q${f(p.x)} ${f(p.y - 5)} ${f(p.x + 8)} ${f(p.y - 9)}" fill="none" stroke="${G.jade}" stroke-width="2.4"/>`);
+    }
   }
 
   parte("meson_der");
@@ -366,7 +368,7 @@ function cuarto() {
       out.push(`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="3.4" fill="${G.papel}" ${trazo(1.2)}/>`);
     }
     // otras puertas
-    for (const [a, b] of [[1.75, 2.35], [4.1, 5.1]] as [number, number][]) {
+    for (const [a, b] of [[1.75, 2.35], [4.1, 5.6]] as [number, number][]) {
       out.push(puerta("v", 1.6, a, b, 0.32, 1.55));
       out.push(rectV(1.601, a, b, 1.62, 1.92, "none", 1.4));
       out.push(tirador("v", 1.6, (a + b) / 2, 1.77));
@@ -379,34 +381,31 @@ function cuarto() {
       out.push(circulo(u, 0.85, 2.2, 0.36, "none", 1.6, `stroke="${G.lavandaOscura}"`));
       out.push(circulo(u, 0.85, 2.2, 0.2, "none", 1.2, `stroke="${G.lavandaOscura}"`));
     }
-    // jarro de cucharas de palo, al final del mesón (lejos de la olla y la tetera)
-    const p = proyectar(5.1, 0.42, 2.2);
-    for (const [dx, h, col] of [[-3, 28, madera.a], [2, 32, madera.d], [5, 25, G.naranjaClara]] as const)
-      out.push(`<path d="M${f(p.x + dx)} ${f(p.y - 8)} L${f(p.x + dx * 1.6)} ${f(p.y - h)}" stroke="${GRANJA.tinta}" stroke-width="4.4" stroke-linecap="round"/><path d="M${f(p.x + dx)} ${f(p.y - 8)} L${f(p.x + dx * 1.6)} ${f(p.y - h)}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>`);
-    out.push(cilindro(p.x, p.y, 8, 15, G.cremaClara, G.papel, 1.6));
-    out.push(`<path d="M${f(p.x - 8)} ${f(p.y - 9)} Q${f(p.x)} ${f(p.y - 5)} ${f(p.x + 8)} ${f(p.y - 9)}" fill="none" stroke="${G.jade}" stroke-width="2.4"/>`);
   }
 
   parte("mesa_mantel");
   // ---- mesa de comer con mantel cuadrillé ----
-  {
-    const m = MUEBLES.mesa;
+  // contra la pared izquierda: se dibuja como si estuviera en la derecha y se espeja
+  out.push(enEspejo(() => {
+    const out: string[] = [];
+    const k = MUEBLES.mesa, m = { u0: k.v0, u1: k.v1, v0: k.u0, v1: k.u1, alto: k.alto };
     const pata = (u: number, v: number) => cajaG(u, u + 0.16, v, v + 0.16, 0, m.alto - 0.15, madera, 1.5);
     out.push(conGrano(pata(m.u0 + 0.1, m.v0 + 0.05), pata(m.u1 - 0.26, m.v0 + 0.05), pata(m.u0 + 0.1, m.v1 - 0.21), pata(m.u1 - 0.26, m.v1 - 0.21)));
     out.push(conGrano(cajaG(m.u0, m.u1, m.v0, m.v1, m.alto - 0.15, m.alto, madera)));
     // mantel: encima y una caída por los dos lados que se ven
     const e = 0.05, u0 = m.u0 - e, u1 = m.u1 + e, v0 = m.v0 - e, v1 = m.v1 + e, z = m.alto + 0.002, zc = m.alto - 0.34;
     out.push(rectPlano("v", v1, u0, u1, zc, z, "url(#granja-cuadrille)"), rectPlano("u", u1, v0, v1, zc, z, "url(#granja-cuadrille)"));
-    out.push(cara([[u1, v0, zc], [u1, v1, zc], [u1, v1, z], [u1, v0, z]], sombraG(0.1), 0));
+    out.push(cara([[u0, v1, zc], [u1, v1, zc], [u1, v1, z], [u0, v1, z]], sombraG(0.1), 0));
     out.push(rectPlano("z", z, u0, u1, v0, v1, "url(#granja-cuadrille)"));
     out.push(caja(u0, u1, v0, v1, zc, z, { a: "none", i: "none", d: "none" }, 1.8));
     out.push(linea([u0, v1, zc + 0.07], [u1, v1, zc + 0.07], G.bermellon, 1.4), linea([u1, v0, zc + 0.07], [u1, v1, zc + 0.07], G.bermellon, 1.4));
-  }
+    return out;
+  }));
 
   parte("pisos_cuero");
   // ---- pisos (taburetes) con asiento de cuero cosido ----
-  for (const u of [6.8, 8.7]) {
-    const v = 2.0, zs = 1.25;
+  for (const v of [6.8, 8.7]) {
+    const u = 2.0, zs = 1.25;
     const patas: string[] = [];
     for (const [du, dv] of [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22]]) patas.push(linea([u + du, v + dv, 0], [u + du * 0.7, v + dv * 0.7, zs], GRANJA.tinta, 4.4), linea([u + du, v + dv, 0], [u + du * 0.7, v + dv * 0.7, zs], madera.d, 2.4));
     patas.push(linea([u - 0.2, v + 0.2, 0.5], [u + 0.2, v + 0.2, 0.5], madera.d, 2));
@@ -420,8 +419,9 @@ function cuarto() {
     out.push(`<path d="M${f(p.x - 10)} ${f(p.y - 6)} Q${f(p.x - 4)} ${f(p.y - 8.6)} ${f(p.x + 3)} ${f(p.y - 8.2)}" fill="none" stroke="${luzG(0.5)}" stroke-width="2" stroke-linecap="round"/>`);
   }
 
+  let desdeFrente = 0;
   parte("rincon_paja");
-  // ---- rincón de granja (adelante a la izquierda): ristra de ajíes, fardo de paja amarrado y saco de arroz 米 ----
+  // ---- rincón de granja: ajíes a la izquierda; a la derecha, junto al refri, fardo de paja con el canasto de huevos y saco de arroz 米 ----
   {
     // ristra de ajíes colgada de la viga
     const r = proyectar(0.05, 9.2, 5.72);
@@ -432,9 +432,11 @@ function cuarto() {
       out.push(`<circle cx="${f(x)}" cy="${f(y)}" r="2.2" fill="${G.jade}"/>`);
     }
     out.push(`<circle cx="${f(r.x)}" cy="${f(r.y)}" r="2.4" fill="${G.chocolate}"/>`);
+    // lo que sigue va en su propia capa (cuarto_cocina_frente): está delante del refri, que es un objeto aparte
+    desdeFrente = out.length;
     // fardo de paja: silueta blanda (esquinas redondeadas), cuerpo naranja clara con briznas a lo largo,
     // la punta (u1) con la paja cortada, pelos que se salen por los cantos y dos amarras bermellón
-    const [u0, u1, v0, v1, z1] = [0.04, 1.62, 8.78, 9.9, 1.0];
+    const [u0, u1, v0, v1, z1] = [8.4, 9.9, 0.1, 1.22, 1.0];
     out.push(rectZ(0, u0, u1 + 0.25, v0, v1 + 0.12, sombraG(0.14), 0));
     // un azar fijo (siempre el mismo dibujo)
     const azar = (i: number) => { const t = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return t - Math.floor(t); };
@@ -490,14 +492,29 @@ function cuarto() {
     out.push(pelos(paso(u0 + 0.25, u1 - 0.2, 10).map((u) => [u, v0 + 0.06, z1] as P3), [0.15, -1], 40));
     out.push(pelos(paso(u0 + 0.25, u1 - 0.2, 7).map((u) => [u, v1 - 0.02, 0.03] as P3), [-0.3, 1], 60));
     // dos amarras de cuerda bermellón que abrazan el fardo (doblan suave por el canto)
-    for (const u of [0.5, 1.1]) {
+    for (const u of [u0 + 0.46, u0 + 1.0]) {
       const a = xy([u, v0 + 0.05, z1]), c = xy([u, v1, z1]), b = xy([u, v1, 0.03]);
       const k1 = { x: c.x + (a.x - c.x) * 0.15, y: c.y + (a.y - c.y) * 0.15 }, k2 = { x: c.x + (b.x - c.x) * 0.15, y: c.y + (b.y - c.y) * 0.15 };
       const d = `M${f(a.x)} ${f(a.y)} L${f(k1.x)} ${f(k1.y)} Q${f(c.x)} ${f(c.y)} ${f(k2.x)} ${f(k2.y)} L${f(b.x)} ${f(b.y)}`;
       out.push(`<path d="${d}" fill="none" stroke="${GRANJA.tinta}" stroke-width="4.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${G.bermellon}" stroke-width="2.6" stroke-linecap="round"/>`);
     }
+    // canasto trenzado con huevos, sobre el fardo
+    {
+      const p = proyectar(9.1, 0.62, 1.0);
+      // asa del canasto
+      out.push(`<path d="M${f(p.x - 15)} ${f(p.y - 17)} Q${f(p.x)} ${f(p.y - 44)} ${f(p.x + 15)} ${f(p.y - 17)}" fill="none" stroke="${GRANJA.tinta}" stroke-width="5.4" stroke-linecap="round"/>`);
+      out.push(`<path d="M${f(p.x - 15)} ${f(p.y - 17)} Q${f(p.x)} ${f(p.y - 44)} ${f(p.x + 15)} ${f(p.y - 17)}" fill="none" stroke="${G.naranja}" stroke-width="3" stroke-linecap="round"/>`);
+      // huevos asomados
+      for (const [dx, dy] of [[-7, -20], [4, -22], [-1, -18]] as const)
+        out.push(`<ellipse cx="${f(p.x + dx)}" cy="${f(p.y + dy)}" rx="5" ry="6.4" fill="${G.papel}" ${trazo(1.2)}/>`);
+      out.push(conGrano(
+        `<path d="M${f(p.x - 18)} ${f(p.y - 17)} L${f(p.x - 15)} ${f(p.y)} A15 7 0 0 0 ${f(p.x + 15)} ${f(p.y)} L${f(p.x + 18)} ${f(p.y - 17)} A18 7 0 0 1 ${f(p.x - 18)} ${f(p.y - 17)} Z" fill="url(#granja-trenza)" ${trazo(1.6)}/>`,
+        `<path d="M${f(p.x - 18)} ${f(p.y - 17)} A18 7 0 0 0 ${f(p.x + 18)} ${f(p.y - 17)}" fill="none" stroke="${G.naranja}" stroke-width="4"/>`,
+        `<path d="M${f(p.x - 18)} ${f(p.y - 17)} A18 7 0 0 0 ${f(p.x + 18)} ${f(p.y - 17)}" fill="none" ${trazo(1.4)}/>`,
+      ));
+    }
     // saco de arroz parado junto al fardo
-    const s = proyectar(2.15, 9.55, 0);
+    const s = proyectar(9.0, 2.2, 0);
     const [x, y] = [s.x, s.y];
     out.push(`<ellipse cx="${f(x + 2)}" cy="${f(y)}" rx="24" ry="8" fill="${sombraG(0.14)}"/>`);
     out.push(conGrano(`<path d="M${f(x - 21)} ${f(y - 4)} Q${f(x - 26)} ${f(y - 26)} ${f(x - 15)} ${f(y - 40)} L${f(x - 8)} ${f(y - 44)} L${f(x + 8)} ${f(y - 44)} L${f(x + 15)} ${f(y - 40)} Q${f(x + 26)} ${f(y - 26)} ${f(x + 21)} ${f(y - 4)} Q${f(x)} ${f(y + 6)} ${f(x - 21)} ${f(y - 4)} Z" fill="${G.crema}" ${trazo(1.8)}/>`));
@@ -511,10 +528,12 @@ function cuarto() {
     for (const [dx, dy] of [[26, -1], [31, 3], [22, 5]] as const) out.push(`<ellipse cx="${f(x + dx)}" cy="${f(y + dy)}" rx="2" ry="1.2" fill="${G.papel}" ${trazo(0.8)}/>`);
   }
 
+  const frente = entintar(out.splice(desdeFrente).join(""));
+  archivo("cuarto_cocina_frente", [0, 0, 1000, 1000], 2000, defsGranja(), frente);
   const cuerpo = entintar(out.join(""));
   archivo("cuarto_cocina", [0, 0, 1000, 1000], 2000, defs, cuerpo);
   escribirPartes("cuarto_cocina", partes, out.map(entintar), defs);
-  return { defs, cuerpo };
+  return { defs, cuerpo, frente };
 }
 
 // =====================================================================================
@@ -851,6 +870,8 @@ function enApoyo(id: ObjetoId, s: string): string {
 function capas(id: ObjetoId, lista: Record<string, { defs?: string[]; cuerpo: string }>) {
   for (const [nombre, c] of Object.entries(lista)) archivo(`${id}_${nombre}`, vistaDe(id), 1024, c.defs ?? [], enApoyo(id, c.cuerpo));
 }
+/** Espeja un objeto sobre su apoyo: lo dibujado para una pared queda para la otra. */
+const espejoObj = (s: string) => `<g transform="scale(-1 1)">${s}</g>`;
 const sombraObj = (rx: number) => `<ellipse cx="0" cy="0" rx="${rx}" ry="${rx / 2.6}" fill="rgba(90,55,30,0.18)"/>`;
 
 function manzana() {
@@ -913,7 +934,7 @@ function palillos() {
     return `<path d="M${f(a[0])} ${f(a[1])} L${f(b[0])} ${f(b[1])}" stroke="${T}" stroke-width="5.6" stroke-linecap="round"/><path d="M${f(a[0])} ${f(a[1])} L${f(b[0])} ${f(b[1])}" stroke="#D59A5E" stroke-width="3.4" stroke-linecap="round"/><path d="M${f(a[0])} ${f(a[1])} L${f(m[0])} ${f(m[1])}" stroke="${C.rojo}" stroke-width="3.4" stroke-linecap="round"/>`;
   };
   const apoyo = `<path d="M-19 -10 l7 -3 l7 3 l-7 4 z" fill="#B7B666" ${trazo(1.2)}/><path d="M-19 -10 l0 3 l7 4 l0 -3 z" fill="#8DAE7B" ${trazo(1.2)}/>`;
-  capas("kuaizi", { palillos: { cuerpo: `<ellipse cx="0" cy="0" rx="24" ry="7" fill="rgba(90,55,30,0.14)"/>${apoyo}${palo(-2.5)}${palo(3)}` } });
+  capas("kuaizi", { palillos: { cuerpo: espejoObj(`<ellipse cx="0" cy="0" rx="24" ry="7" fill="rgba(90,55,30,0.14)"/>${apoyo}${palo(-2.5)}${palo(3)}`) } });
 }
 
 function tetera() {
@@ -933,17 +954,19 @@ function olla() {
 
 /** Refri: dibujado a escala del cuarto, con las coordenadas de MUEBLES.refri. La puerta gira sobre su borde del fondo. */
 function refri() {
-  const r = MUEBLES.refri;
+  // contra la pared derecha: se dibuja como si estuviera en la izquierda (la puerta hacia u+) y se espeja.
+  // Al espejarlo la cara `i` queda a la derecha: por eso es la más oscura.
+  const k = MUEBLES.refri, r = { u0: k.v0, u1: k.v1, v0: k.u0, v1: k.u1, alto: k.alto };
   const v = (a: number, b: number) => [a, b] as const;
-  const col = { a: "#D3E5C4", i: "#BBD5A8", d: "#A6C594" };
+  const col = { a: G.papel, i: G.crema, d: G.cremaClara };
   const vb = vistaDe("bingxiang");
   const cuerpo =
     caja(r.u0 + 0.1, r.u1 - 0.1, r.v0 + 0.1, r.v1 - 0.1, 0, 0.12, { a: C.negro, i: C.negroOsc, d: C.negroOsc }, 1.4) +
     caja(r.u0, r.u1, r.v0, r.v1, 0.12, r.alto, col) +
     // hueco interior (se ve cuando la puerta se abre)
-    rectU(r.u1 + 0.001, r.v0 + 0.12, r.v1 - 0.12, 0.3, r.alto - 0.15, "#7E9C6E", 1.6) +
+    rectU(r.u1 + 0.001, r.v0 + 0.12, r.v1 - 0.12, 0.3, r.alto - 0.15, G.crema, 1.6) +
     // adornos encima: cesta
-    caja(r.u0 + 0.4, r.u1 - 0.5, r.v0 + 0.5, r.v0 + 1.4, r.alto, r.alto + 0.35, { a: "#E8C796", i: "#D9AE73", d: "#C49660" }, 1.6);
+    caja(r.u0 + 0.4, r.u1 - 0.5, r.v0 + 0.5, r.v0 + 1.4, r.alto, r.alto + 0.35, GRANJA.madera, 1.6);
   const [vi0, vi1, zi0, zi1] = [r.v0 + 0.22, r.v1 - 0.22, 0.4, r.alto - 0.25];
   const uI = r.u1 + 0.002;
   const repisas = [1.45, 2.55, 3.65];
@@ -952,7 +975,7 @@ function refri() {
   cosas.push(rectU(uI, vi0, vi1, zi1 - 0.25, zi1, "#FFFBE6", 0));
   for (const z of repisas) cosas.push(linea([uI, vi0, z], [uI, vi1, z], "#C9D6C0", 2.6));
   // botellas, huevos, leche, verduras, queso — planos sobre la cara del refri
-  const enCara = (vv: number, z: number) => proyectar(uI, vv, z);
+  const enCara = (vv: number, z: number) => proyectar(uI, vv - 6.1 + r.v0, z);
   const bot = (vv: number, color: string) => {
     const p = enCara(vv, repisas[2]);
     return `<path d="M${f(p.x - 5)} ${f(p.y)} L${f(p.x - 5)} ${f(p.y - 26)} Q${f(p.x)} ${f(p.y - 36)} ${f(p.x + 5)} ${f(p.y - 26)} L${f(p.x + 5)} ${f(p.y)} Z" fill="${color}" ${trazo(1.4)} transform="translate(${f(p.x)} ${f(p.y)}) skewY(-26.57) translate(${f(-(p.x))} ${f(-(p.y))})"/>`;
@@ -985,29 +1008,29 @@ function refri() {
   const uP0 = r.u1, uP1 = r.u1 + 0.1;
   const puerta =
     caja(uP0, uP1, pv0, pv1, 0.2, r.alto - 0.08, col, 2) +
-    rectU(uP1 + 0.001, pv0 + 0.15, pv1 - 0.15, 0.45, r.alto - 0.35, "#ADCB9A", 1.3) +
-    rectU(uP1 + 0.002, pv0 + 0.25, pv1 - 0.25, 0.55, r.alto - 0.45, col.d, 0) +
+    rectU(uP1 + 0.001, pv0 + 0.15, pv1 - 0.15, 0.45, r.alto - 0.35, "none", 1.3) +
+    rectU(uP1 + 0.002, pv0 + 0.25, pv1 - 0.25, 0.55, r.alto - 0.45, luzG(0.35), 0) + [1.55, 1.75].map((z) => linea([uP1 + 0.003, pv0 + 0.15, z], [uP1 + 0.003, pv1 - 0.15, z], z < 1.6 ? G.bermellon : G.jade, 2.6)).join("") +
     // manilla vertical cerca del borde libre (v1)
     (() => {
       const a = proyectar(uP1 + 0.02, pv1 - 0.32, 2.2), b = proyectar(uP1 + 0.02, pv1 - 0.32, 3.4);
-      return `<path d="M${f(a.x)} ${f(a.y)} L${f(b.x)} ${f(b.y)}" stroke="${T}" stroke-width="7" stroke-linecap="round"/><path d="M${f(a.x)} ${f(a.y)} L${f(b.x)} ${f(b.y)}" stroke="${C.oro}" stroke-width="4.4" stroke-linecap="round"/>`;
+      const d = `M${f(a.x)} ${f(a.y)} Q${f((a.x + b.x) / 2 + 9)} ${f((a.y + b.y) / 2 + 3)} ${f(b.x)} ${f(b.y)}`;
+      return `<path d="${d}" fill="none" stroke="${T}" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${G.bermellon}" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${G.papel}" stroke-width="1.1" stroke-dasharray="2.4 2.6"/><circle cx="${f(a.x)}" cy="${f(a.y)}" r="3" fill="${G.naranja}" ${trazo(1)}/><circle cx="${f(b.x)}" cy="${f(b.y)}" r="3" fill="${G.naranja}" ${trazo(1)}/>`;
     })() +
     // nota con imán y un dibujito de la vaca
     (() => {
       const p = proyectar(uP1 + 0.003, (pv0 + pv1) / 2 - 0.2, 3.9);
       return `<g transform="translate(${f(p.x)} ${f(p.y)}) skewY(-26.57)"><rect x="-13" y="-15" width="26" height="30" fill="#FFFBEA" ${trazo(1.2)} transform="rotate(-6)"/><circle cx="0" cy="-15" r="3.6" fill="${C.rojo}" ${trazo(1)}/><ellipse cx="0" cy="3" rx="8" ry="6.5" fill="#fff" ${trazo(1.1)}/><ellipse cx="-3" cy="2" rx="2.4" ry="2" fill="${T}"/><ellipse cx="0" cy="7" rx="4.2" ry="2.4" fill="#F4B6B0" ${trazo(0.8)}/></g>`;
     })() +
-    (() => {
-      const p = proyectar(uP1 + 0.003, pv0 + 0.55, 1.4);
-      return `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="4.5" fill="${C.mostaza}" ${trazo(1.1)}/>`;
-    })();
+    "";
 
   for (const [nombre, cuerpo2] of [["cuerpo", cuerpo], ["interior", cosas.join("")], ["puerta", puerta]] as const)
-    archivo(`bingxiang_${nombre}`, vb, 1024, [], cuerpo2);
+    archivo(`bingxiang_${nombre}`, vb, 1024, [], espejo(cuerpo2));
 
   // dónde queda la bisagra dentro del cuadro (para la animación de la puerta en Casa.module.css)
-  const bisagra = proyectar(uP0, pv0, 0).x;
+  const bisagra = 2 * ISO.ox - proyectar(uP0, pv0, 0).x;
   console.log(`  bisagra de la puerta del refri: ${(((bisagra - vb[0]) / vb[2]) * 100).toFixed(1)}% del ancho del cuadro`);
+  // cerrado, para la casa entera
+  return espejo(cuerpo + puerta);
 }
 
 // =====================================================================================
@@ -1073,7 +1096,7 @@ function lampara() {
 }
 
 /**
- * 窗户: ventana en la pared derecha (plano v = 0; el apoyo es el centro del borde de abajo).
+ * 窗户: ventana en la pared izquierda (se dibuja en el plano v = 0 y se espeja; el apoyo es el centro del borde de abajo).
  * `marco` = madera, cielo y repisa; `vidrio` = las dos hojas cerradas; `abierta` = las hojas giradas 90° hacia la cocina.
  */
 function ventana() {
@@ -1085,25 +1108,32 @@ function ventana() {
   };
   const nube = (du: number, dz: number) =>
     enPared(du, dz, `<g fill="#FFFFFF" opacity="0.9"><ellipse cx="0" cy="0" rx="9" ry="4"/><ellipse cx="6" cy="-2.5" rx="6" ry="4"/><ellipse cx="-5" cy="-1.5" rx="5" ry="3"/></g>`);
-  const arbusto = (du: number, r: number) => enPared(du, z0, `<ellipse cx="0" cy="${f(-r * 0.6)}" rx="${r}" ry="${f(r * 0.75)}" fill="#CFCE8C"/>`);
+  const arbusto = (du: number, r: number) => enPared(du, z0, `<ellipse cx="0" cy="${f(-r * 0.6)}" rx="${r}" ry="${f(r * 0.75)}" fill="${G.matcha}"/>`);
   const vano = (fill: string, g: number, d = 0.008) => caraR([[-a, d, z0], [a, d, z0], [a, d, z1], [-a, d, z1]], fill, g);
   const marco =
-    caraR([[-m, 0.004, 0], [m, 0.004, 0], [m, 0.004, zt], [-m, 0.004, zt]], C.madera.i, 2) +
+    caraR([[-m, 0.004, 0], [m, 0.004, 0], [m, 0.004, zt], [-m, 0.004, zt]], GRANJA.madera.i, 2) +
     vano(uC, 0) + nube(-0.25, 1.55) + nube(0.35, 1.2) + arbusto(-0.4, 7) + arbusto(0.1, 9) + arbusto(0.5, 6) + vano("none", 1.6, 0.009) +
-    cajaR(-m - 0.12, m + 0.12, 0, 0.22, -0.1, 0, C.madera, 1.6);
+    cajaR(-m - 0.12, m + 0.12, 0, 0.22, -0.1, 0, GRANJA.madera, 1.6);
   const hojaCerrada = (u0: number, u1: number) =>
     caraR([[u0, dv, z0], [u1, dv, z0], [u1, dv, z1], [u0, dv, z1]], "rgba(210,236,244,0.55)", 1.4) +
-    caraR([[u0 + 0.06, dv, z0 + 0.08], [u1 - 0.06, dv, z0 + 0.08], [u1 - 0.06, dv, z1 - 0.08], [u0 + 0.06, dv, z1 - 0.08]], "none", 3, `stroke="${C.madera.d}"`);
+    caraR([[u0 + 0.06, dv, z0 + 0.08], [u1 - 0.06, dv, z0 + 0.08], [u1 - 0.06, dv, z1 - 0.08], [u0 + 0.06, dv, z1 - 0.08]], "none", 3, `stroke="${GRANJA.madera.d}"`);
   const brillo = (du: number) => segR([du, dv, 1.55], [du + 0.18, dv, 1.15], "#fff", 2.2, 'opacity="0.9"');
   const zm = (z0 + z1) / 2;
   const vidrio =
     hojaCerrada(-a, 0) + hojaCerrada(0, a) +
-    segR([0, dv, z0], [0, dv, z1], C.madera.d, 3.4) + segR([-a, dv, zm], [a, dv, zm], C.madera.d, 2.6) +
+    segR([0, dv, z0], [0, dv, z1], GRANJA.madera.d, 3.4) + segR([-a, dv, zm], [a, dv, zm], GRANJA.madera.d, 2.6) +
     brillo(-0.5) + brillo(0.12);
+  const cenefa = (() => {
+      const n = 5; let d = ""; const q = (du: number, dz: number) => { const p = iso(du, 0.02, dz); return `${f(p.x)} ${f(p.y)}`; };
+      d = `M${q(-a, z1)} L${q(-a, z1 - 0.34)}`;
+      for (let i = 0; i < n; i++) { const w = (2 * a) / n; d += ` Q${q(-a + (i + 0.5) * w, z1 - 0.56)} ${q(-a + (i + 1) * w, z1 - 0.34)}`; }
+      d += ` L${q(a, z1)} Z`;
+      return `<path d="${d}" fill="${G.papel}" ${trazo(1.4)}/><path d="${d}" fill="url(#granja-cuadrille)"/>`;
+    })();
   // hojas abiertas: giran sobre las bisagras de los costados hacia la cocina (plano u = constante)
   const hojaAbierta = (u: number) =>
     caraR([[u, 0, z0], [u, a, z0], [u, a, z1], [u, 0, z1]], "rgba(210,236,244,0.6)", 1.6) +
-    caraR([[u, 0.06, z0 + 0.08], [u, a - 0.06, z0 + 0.08], [u, a - 0.06, z1 - 0.08], [u, 0.06, z1 - 0.08]], "none", 3, `stroke="${C.madera.d}"`);
+    caraR([[u, 0.06, z0 + 0.08], [u, a - 0.06, z0 + 0.08], [u, a - 0.06, z1 - 0.08], [u, 0.06, z1 - 0.08]], "none", 3, `stroke="${GRANJA.madera.d}"`);
   const abierta = hojaAbierta(-a) + hojaAbierta(a);
   // pájaro posado en la repisa (la animación lo hace entrar volando)
   const p = iso(0.2, 0.11, 0);
@@ -1117,7 +1147,13 @@ function ventana() {
     `<path d="M8.6 -10.8 L12 -9.6 L8.6 -8.6 Z" fill="${C.mostaza}" ${trazo(0.8)}/>` +
     `<circle cx="6" cy="-11" r="0.9" fill="${T}"/>` +
     `<path d="M-1 0 L-1 2 M2 0 L2 2" stroke="${T}" stroke-width="1" stroke-linecap="round"/></g>`;
-  capas("chuanghu", { marco: { defs: [gC], cuerpo: marco }, vidrio: { cuerpo: vidrio }, abierta: { cuerpo: abierta }, pajaro: { cuerpo: pajaro } });
+  const tela = defsGranja().filter((d) => d.includes("granja-cuadrille"));
+  capas("chuanghu", {
+    marco: { defs: [gC], cuerpo: espejoObj(marco) },
+    vidrio: { defs: tela, cuerpo: espejoObj(vidrio + cenefa) },
+    abierta: { defs: tela, cuerpo: espejoObj(cenefa + abierta) },
+    pajaro: { cuerpo: espejoObj(pajaro) },
+  });
 }
 
 /** 垃圾桶: tarro con pedal; la `tapa` va aparte porque se levanta. */
@@ -1141,17 +1177,18 @@ function basurero() {
 /** 椅子: silla de madera con cojín; el respaldo da a la derecha (u+), así se lee de perfil. */
 function silla() {
   const s = 0.36, l = 0.09, zs = 0.66;
-  const pata = (u: number, v: number) => cajaR(u, u + l, v, v + l, 0, zs, C.madera, 1.3);
+  const pata = (u: number, v: number) => cajaR(u, u + l, v, v + l, 0, zs, GRANJA.madera, 1.3);
   const respaldo =
-    cajaR(s - l, s, -s, -s + l, zs + 0.1, 1.25, C.madera, 1.3) +
-    cajaR(s - l, s, s - l, s, zs + 0.1, 1.25, C.madera, 1.3) +
-    cajaR(s - l, s, -s, s, 0.9, 0.98, C.madera, 1.3) +
-    cajaR(s - l, s, -s, s, 1.07, 1.25, C.madera, 1.4);
+    cajaR(s - l, s, -s, -s + l, zs + 0.1, 1.25, GRANJA.madera, 1.3) +
+    cajaR(s - l, s, s - l, s, zs + 0.1, 1.25, GRANJA.madera, 1.3) +
+    cajaR(s - l, s, -s, s, 0.9, 0.98, GRANJA.madera, 1.3) +
+    cajaR(s - l, s, -s, s, 1.07, 1.25, GRANJA.madera, 1.4);
   const sillaSvg =
     sombraObj(24) +
     pata(-s, -s) + pata(s - l, -s) + pata(-s, s - l) + pata(s - l, s - l) +
-    cajaR(-s, s, -s, s, zs, zs + 0.1, C.madera, 1.5) +
-    cajaR(-s + 0.05, s - 0.12, -s + 0.05, s - 0.05, zs + 0.1, zs + 0.17, C.salvia, 1.3) +
+    cajaR(-s, s, -s, s, zs, zs + 0.1, GRANJA.madera, 1.5) +
+    cajaR(-s + 0.05, s - 0.12, -s + 0.05, s - 0.05, zs + 0.1, zs + 0.17, GRANJA.cuero, 1.3) +
+    caraR([[-s + 0.11, -s + 0.11, zs + 0.172], [s - 0.18, -s + 0.11, zs + 0.172], [s - 0.18, s - 0.11, zs + 0.172], [-s + 0.11, s - 0.11, zs + 0.172]], "none", 1, `stroke="${G.papel}" stroke-dasharray="2 2"`) +
     respaldo;
   capas("yizi", { silla: { cuerpo: sillaSvg } });
 }
@@ -1161,7 +1198,7 @@ function zona() {
   capas("zhuozi", { zona: { cuerpo: `<ellipse cx="0" cy="0" rx="1" ry="1" fill="none" stroke="none"/>` } });
 }
 
-/** 手机: teléfono parado con la pantalla hacia la cocina (plano u = constante) y el botón verde de llamar. */
+/** 手机: teléfono parado con la pantalla hacia la cocina (espejado: el refri está en la pared derecha) y el botón verde de llamar. */
 function telefono() {
   const tel =
     `<ellipse cx="0" cy="3" rx="11" ry="3.5" fill="rgba(90,55,30,0.18)"/>` +
@@ -1175,7 +1212,7 @@ function telefono() {
     `<circle cx="0" cy="-19.6" r="0.7" fill="#8A8480"/>` +
     `<path d="M-2.5 1.8 L2.5 1.8" stroke="#8A8480" stroke-width="1" stroke-linecap="round"/>` +
     `</g>`;
-  capas("shouji", { telefono: { cuerpo: tel } });
+  capas("shouji", { telefono: { cuerpo: espejoObj(tel) } });
 }
 
 /**
@@ -1480,7 +1517,7 @@ plato();
 palillos();
 tetera();
 olla();
-refri();
+const refriCerrado = refri();
 zanahorias();
 taza();
 lampara();
@@ -1497,4 +1534,5 @@ const sala = living();
 mesaArriba();
 // los escenarios escritos como ficha (baño, dormitorio), después del living por la misma razón
 const escenarios = dibujarEscenarios();
-casaEntera(cocina, sala, escenarios);
+// la cocina va con su refri: sin él quedaría un hueco en la pared derecha
+casaEntera({ ...cocina, cuerpo: cocina.cuerpo + entintar(refriCerrado) + cocina.frente }, sala, escenarios);

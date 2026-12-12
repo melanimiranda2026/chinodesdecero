@@ -41,11 +41,11 @@ export const MUEBLES = {
   /** mesón con lavaplatos, contra la pared izquierda */
   mesonIzq: { u0: 0, u1: 1.7, v0: 0, v1: 5.5, alto: 2.2 },
   /** mesón con cocina, contra la pared derecha */
-  mesonDer: { u0: 1.7, u1: 5.2, v0: 0, v1: 1.7, alto: 2.2 },
-  /** mesa de comer, contra la pared derecha */
-  mesa: { u0: 5.6, u1: 9.8, v0: 0.2, v1: 1.6, alto: 1.9 },
-  /** refri (es un objeto aparte, no parte del cuarto) */
-  refri: { u0: 0, u1: 1.9, v0: 6.1, v1: 8.5, alto: 5 },
+  mesonDer: { u0: 1.7, u1: 5.75, v0: 0, v1: 1.7, alto: 2.2 },
+  /** mesa de comer, contra la pared izquierda */
+  mesa: { u0: 0.2, u1: 1.6, v0: 5.6, v1: 9.8, alto: 1.9 },
+  /** refri, contra la pared derecha, al lado de la cocina (es un objeto aparte, no parte del cuarto) */
+  refri: { u0: 5.9, u1: 8.3, v0: 0, v1: 1.9, alto: 5 },
   /** lavaplatos: hueco en el mesón izquierdo */
   lavaplatos: { u0: 0.35, u1: 1.35, v0: 2.3, v1: 3.7 },
   /** placa de la cocina: en el mesón derecho */

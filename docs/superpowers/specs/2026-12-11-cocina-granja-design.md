@@ -42,3 +42,13 @@ Cada vuelta termina con capturas del cuarto (solo, en el juego y en la casa ente
 ## Lo que decide quien construye
 
 Cantidad y posición exacta de la decoración, cómo se arma el grano (filtro o patrón) mientras se vea suave, y cuántas vetas o briznas hay, siempre que se lea como cuero, paja y madera a tamaño de celular.
+
+## Segunda pasada (12 dic. 2026): distribución D
+
+La dueña comparó cuatro distribuciones y eligió la D. Cambia lo que decían las restricciones: los muebles y los objetos sí se movieron.
+
+- Mesa con sus pisos, silla, lámpara y ventana 窗户 en la pared izquierda; refri en la derecha, junto a la cocina; fardo, canasto de huevos y saco 米 en la esquina derecha.
+- Refri crema con manija de cuero cosido; silla con asiento de cuero; ventana con la madera y la cortina de la granja. Contorno chocolate en todos los objetos de la cocina.
+- Frasco de cucharas junto al lavaplatos, lejos de la tetera.
+- El fardo y el saco van en `cuarto_cocina_frente.svg`, que se dibuja encima del refri.
+- En celular la cámara parte centrada (`X_VERTICAL` = 500).

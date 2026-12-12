@@ -49,6 +49,13 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); });
 
 describe("el refri por fuera", () => {
+  it("en el cuarto, el refri se queda quieto en el piso (no flota como los objetos chicos)", () => {
+    montar();
+    const clase = (id: string) => document.querySelector(`[data-objeto=${id}]`)!.className;
+    expect(clase("beizi")).toMatch(/idle/);
+    expect(clase("bingxiang")).not.toMatch(/idle/);
+  });
+
   it("todo lo que se toca tiene su audio grabado", () => {
     const frases = [...COSAS_PUERTA.map((c) => c.frase), ...LISTA.map((id) => NOMBRES_COMIDA[id])];
     for (const f of frases) expect(existsSync(join(process.cwd(), "public/audio/cocina", `${idAudio(f)}.mp3`)), textoHanzi(f)).toBe(true);

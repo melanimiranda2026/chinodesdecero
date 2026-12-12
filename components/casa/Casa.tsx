@@ -756,7 +756,8 @@ export function CasaVista({
                 aria-label={textoHanzi(o.nombre)}
                 className={cx(
                   styles.objeto,
-                  !arrastrado && !posiciones[id] && styles.idle,
+                  // el refri no "respira": tan grande, parecía flotar sobre el piso
+                  id !== "bingxiang" && !arrastrado && !posiciones[id] && styles.idle,
                   arrastrado && styles.arrastrando,
                   !!posiciones[id] && styles.llevado,
                   extra.includes("directo") && styles.directo,
